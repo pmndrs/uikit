@@ -2,3 +2,10 @@ packages:
   - ./packages/**/*
   - ./examples/*
   - ./apps/*
+overrides:
+  three-stdlib: ^2.36.1
+allowBuilds:
+  core-js: true
+  esbuild: true
+  protobufjs: true
+  sharp: true
