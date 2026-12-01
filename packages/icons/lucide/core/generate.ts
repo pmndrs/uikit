@@ -1,13 +1,29 @@
-import { readdir, readFile, writeFile } from 'fs/promises'
+import { readdir, readFile, unlink, writeFile } from 'fs/promises'
+import { createRequire } from 'module'
 
 const baseDir = '../icons/'
+const require = createRequire(import.meta.url)
+const canonicalNames = new Set(Object.keys(require('../node_modules/lucide-static/icon-nodes.json')))
 
 async function main() {
-  const icons = await readdir(baseDir)
+  const allIcons = await readdir(baseDir)
+  // Keep only icons whose basename matches a canonical lucide name, skipping
+  // deprecated aliases that would collide to the same TypeScript name.
+  const icons = allIcons.filter((icon) => {
+    if (icon === '.gitkeep') return false
+    const basename = icon.slice(0, -4)
+    return canonicalNames.has(basename)
+  })
+  // Remove any stale generated files no longer produced by the current icon set.
+  const expectedFiles = new Set(['index.ts', ...icons.map((icon) => `${getName(icon)}.ts`)])
+  const existing = await readdir('src')
+  await Promise.all(
+    existing
+      .filter((f) => f.endsWith('.ts') && !expectedFiles.has(f))
+      .map((f) => unlink(`src/${f}`)),
+  )
+
   for (const icon of icons) {
-    if (icon === '.gitkeep') {
-      continue
-    }
     const name = `${getName(icon)}`
     const raw = await readFile(`${baseDir}${icon}`)
     const svg = raw.toString()
@@ -43,7 +59,6 @@ async function main() {
   writeFile(
     'src/index.ts',
     icons
-      .filter((icon) => icon != '.gitkeep')
       .map((icon) => `export * from "./${getName(icon)}.js";`)
       .join('\n'),
   )
