@@ -35,13 +35,11 @@
     "fix:eslint": "eslint 'src/**/*.{tsx,ts}' --fix",
     "convert-theme": "node ./src/generate-theme-from-json.mjs"
   },
-  "devDependencies": {
-    "@preact/signals-core": "^1.5.1"
-  },
   "type": "module",
   "dependencies": {
     "@pmndrs/uikit": "workspace:^",
     "@pmndrs/uikit-lucide": "workspace:^",
+    "@preact/signals-core": "^1.5.1",
     "zod": "^4.4.3"
   }
 }

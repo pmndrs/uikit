@@ -413,13 +413,12 @@ importers:
       '@pmndrs/uikit-lucide':
         specifier: workspace:^
         version: link:../../../icons/lucide/core
-      zod:
-        specifier: ^4.4.3
-        version: 4.4.3
-    devDependencies:
       '@preact/signals-core':
         specifier: ^1.5.1
         version: 1.8.0
+      zod:
+        specifier: ^4.4.3
+        version: 4.4.3
 
   packages/kits/horizon/react:
     dependencies:
