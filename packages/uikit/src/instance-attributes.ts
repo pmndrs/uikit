@@ -1,4 +1,5 @@
 import {
+  Box3,
   BufferGeometry,
   InstancedBufferAttribute,
   InstancedBufferGeometry,
@@ -31,8 +32,16 @@ export function createInstancedGeometry(source: BufferGeometry): InstancedBuffer
   // WebGPURenderer takes the transparent sort depth from geometry.boundingSphere (WebGLRenderer used the mesh's own
   // empty boundingSphere): keep it at the mesh origin like before
   geometry.boundingSphere = new Sphere()
+  // the source geometry's bounds do not cover the instances, so the geometry reports empty bounds like the meshes'
+  // own boundingBox (and the no-op computeBoundingBox of an InstancedMesh): scene bounds walkers that fall back to
+  // geometry bounds for plain meshes skip these meshes
+  geometry.boundingBox = new Box3()
+  geometry.computeBoundingBox = noop
+  geometry.computeBoundingSphere = noop
   return geometry
 }
+
+function noop() {}
 
 /**
  * GPU view of a CPU-side `InstancedBufferAttribute` (the panel and glyph groups keep writing into those, unchanged).
