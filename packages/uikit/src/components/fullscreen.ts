@@ -5,7 +5,9 @@ import {
   defineSchema,
   numberValueSchema,
 } from '../properties/schema.js'
-import { Camera, OrthographicCamera, PerspectiveCamera, Vector2, WebGLRenderer } from 'three'
+import { Camera, OrthographicCamera, PerspectiveCamera, Vector2 } from 'three'
+import type { WebGLRenderer } from 'three'
+import type { WebGPURenderer } from 'three/webgpu'
 import { batch, Signal, signal } from '@preact/signals-core'
 import { BaseOutProperties, InProperties, WithSignal } from '../properties/index.js'
 import { RenderContext } from '../context.js'
@@ -35,7 +37,7 @@ export class Fullscreen<
   private readonly pixelSize: Signal<number>
 
   constructor(
-    protected renderer: WebGLRenderer,
+    protected renderer: WebGPURenderer | WebGLRenderer,
     properties?: InProperties<OutProperties>,
     initialClasses?: Array<InProperties<BaseOutProperties> | string>,
     protected inputConfig?: {
