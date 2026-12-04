@@ -19,7 +19,12 @@ export class InstancedPanelMesh extends Mesh<InstancedBufferGeometry> {
 
   public readonly instanceAttributeViews: Array<InstanceAttributeView>
 
-  private readonly customUpdateMatrixWorld = () => computeWorldToGlobalMatrix(this.root, this.matrixWorld)
+  private readonly customUpdateMatrixWorld = () => {
+    computeWorldToGlobalMatrix(this.root, this.matrixWorld)
+    // the mesh is created by uikit (and replaced when its buffers grow), so it follows the root's layers: a uikit
+    // root restricted to some layers (e.g. a camera that only renders those) renders all of its parts there
+    this.layers.mask = this.root.component.layers.mask
+  }
 
   constructor(
     protected readonly root: Omit<RootContext, 'glyphGroupManager' | 'panelGroupManager'>,
