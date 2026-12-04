@@ -1,6 +1,8 @@
 import { Signal, computed } from '@preact/signals-core'
 import { Matrix4, Plane, Vector3 } from 'three'
-import type { Box3, Line3, Matrix3, Sphere, Vector2Tuple } from 'three'
+import type { Box3, Line3, Material, Matrix3, Sphere, Vector2Tuple } from 'three'
+import type { Node, NodeMaterial } from 'three/webgpu'
+import { Fn, bool, dot, mat4, positionWorld, reference, uniform } from 'three/tsl'
 import { Overflow } from 'yoga-layout/load'
 import { Container } from './components/container.js'
 import { Component } from './components/component.js'
@@ -194,6 +196,162 @@ export function createGlobalClippingPlanes(component: Component) {
   return planes
 }
 
+const maskPlaneHelper = new Plane()
+
+function writePlanes(planes: Array<Plane>, elements: ArrayLike<number> & { [index: number]: number }): void {
+  for (let i = 0; i < 4; i++) {
+    const plane = planes[i]!
+    if (plane instanceof RelativePlane) {
+      plane.computeInto(maskPlaneHelper)
+    } else {
+      maskPlaneHelper.copy(plane)
+    }
+    maskPlaneHelper.normal.toArray(elements as Array<number>, i * 4)
+    elements[i * 4 + 3] = maskPlaneHelper.constant
+  }
+}
+
+/**
+ * Value of the per-object clipping uniform (see `getObjectClippingMaskNode`): reads like a Matrix4 whose columns are
+ * the 4 planes (normal, constant), recomputed from `planes` (e.g. `createGlobalClippingPlanes`) on every read, i.e.
+ * when the renderer updates the uniform before drawing, like WebGLRenderer re-read `material.clippingPlanes` per draw.
+ */
+export class ClippingPlanesValue {
+  readonly data: Fix_TS_56_Float32Array = new Float32Array(16)
+
+  constructor(readonly planes: Array<Plane>) {}
+
+  get elements(): Fix_TS_56_Float32Array {
+    writePlanes(this.planes, this.data)
+    return this.data
+  }
+
+  toJSON(): undefined {
+    return undefined
+  }
+}
+
+function createPlanesMask(planesNode: Node<'mat4'>): Node<'bool'> {
+  return Fn(() => {
+    const outside = (i: number) => {
+      const plane = (planesNode as unknown as { element(index: number): Node<'vec4'> }).element(i)
+      return dot(positionWorld, plane.xyz).add(plane.w).lessThan(0)
+    }
+    return outside(0).or(outside(1)).or(outside(2)).or(outside(3)).not()
+  })() as Node<'bool'>
+}
+
+/**
+ * Clipping of the non-instanced uikit meshes (images, custom components, the children of content components).
+ * WebGPURenderer ignores `material.clippingPlanes` (and has no `localClippingEnabled`), so the 4 planes (world space)
+ * are tested in the shader. These mask nodes are meant for `material.maskNode` (see `applyClippingMask`): false
+ * outside of the planes, i.e. the same hard per-fragment clipping as before.
+ *
+ * `createClippingMaskNode` creates a mask with its own uniform for one owner (used for application materials, which
+ * may also be rendered outside of uikit). Its planes are re-read once per render.
+ */
+export function createClippingMaskNode(planes: Array<Plane>): Node<'bool'> {
+  const matrix = new Matrix4()
+  const planesNode = uniform(matrix).onRenderUpdate(() => writePlanes(planes, matrix.elements))
+  return createPlanesMask(planesNode as unknown as Node<'mat4'>)
+}
+
+let objectClippingMaskNode: Node<'bool'> | undefined
+
+/**
+ * Shared mask reading the planes from the rendered object (`object.uikitClippingPlanes`, a `ClippingPlanesValue`), so
+ * all materials using it share one shader build. Only for materials that are exclusively rendered by objects providing
+ * `uikitClippingPlanes` (uikit's own image and svg materials).
+ */
+export function getObjectClippingMaskNode(): Node<'bool'> {
+  // mat4(): column access on the value (ReferenceNode.element() would index the reference like an array);
+  // object null: the reference reads from the rendered object
+  objectClippingMaskNode ??= createPlanesMask(
+    mat4(reference('uikitClippingPlanes', 'mat4', null)) as unknown as Node<'mat4'>,
+  )
+  return objectClippingMaskNode
+}
+
+const objectClippingKey = Symbol('uikit-object-clipping')
+
+/**
+ * marks a material that is only rendered by objects providing `uikitClippingPlanes` (see getObjectClippingMaskNode)
+ */
+export function setObjectClippingMaterial(material: Material): void {
+  ;(material as Material & { [objectClippingKey]?: boolean })[objectClippingKey] = true
+}
+
+export function isObjectClippingMaterial(material: Material): boolean {
+  return (material as Material & { [objectClippingKey]?: boolean })[objectClippingKey] === true
+}
+
+const clippingStateKey = Symbol('uikit-clipping')
+
+type ClippingState = {
+  maskNode: Node | null
+  maskShadowNode: Node | null
+  applied: Node | undefined
+}
+
+type ClippableMaterial = Material &
+  Partial<Pick<NodeMaterial, 'maskNode' | 'maskShadowNode'>> & {
+    [clippingStateKey]?: ClippingState
+    uikitClippingKey?: string
+  }
+
+let unclippedShadowMask: Node<'bool'> | undefined
+const combinedMasks = new WeakMap<Node, WeakMap<Node, Node<'bool'>>>()
+
+/**
+ * cached `a && b`, so materials combining the same masks keep sharing their shader build
+ */
+function combineMasks(a: Node, b: Node): Node<'bool'> {
+  let byB = combinedMasks.get(a)
+  if (byB == null) {
+    combinedMasks.set(a, (byB = new WeakMap()))
+  }
+  let combined = byB.get(b)
+  if (combined == null) {
+    byB.set(b, (combined = bool(a as never).and(b as Node<'bool'>)))
+  }
+  return combined
+}
+
+/**
+ * Applies a clipping mask node (see `createClippingMaskNode`) to a material (or an array of materials), composing it
+ * with masks the material already has. Shadows are clipped only if `material.clipShadows` is true, like with
+ * WebGLRenderer's clipping planes. Idempotent for the same mask node.
+ */
+export function applyClippingMask(material: Material | Array<Material>, maskNode: Node<'bool'>): void {
+  if (Array.isArray(material)) {
+    for (const entry of material) {
+      applyClippingMask(entry, maskNode)
+    }
+    return
+  }
+  const target = material as ClippableMaterial
+  let state = target[clippingStateKey]
+  if (state == null) {
+    state = { maskNode: target.maskNode ?? null, maskShadowNode: target.maskShadowNode ?? null, applied: undefined }
+    target[clippingStateKey] = state
+  }
+  if (state.applied === maskNode) {
+    return
+  }
+  state.applied = maskNode
+  target.maskNode = state.maskNode == null ? maskNode : combineMasks(state.maskNode, maskNode)
+  if (target.clipShadows === true) {
+    const shadowMask = state.maskShadowNode ?? state.maskNode
+    target.maskShadowNode = shadowMask == null ? maskNode : combineMasks(shadowMask, maskNode)
+  } else {
+    // three falls back to maskNode in the shadow pass when there is no maskShadowNode
+    target.maskShadowNode = state.maskShadowNode ?? state.maskNode ?? (unclippedShadowMask ??= bool(true))
+  }
+  // a string is part of the render object cache key, also for classic materials whose cache key ignores nodes
+  target.uikitClippingKey = `uikit-clipping-${maskNode.id}`
+  target.needsUpdate = true
+}
+
 const helperPlane = new Plane()
 
 class RelativePlane implements Plane {
@@ -212,7 +370,7 @@ class RelativePlane implements Plane {
     private getGlobalMatrix: () => Matrix4 | undefined,
   ) {}
 
-  private computeInto(target: Plane): Plane {
+  computeInto(target: Plane): Plane {
     const localPlane = this.getLocalPlane()
     const globalMatrix = this.getGlobalMatrix()
     if (localPlane == null || globalMatrix == null) {
@@ -221,29 +379,29 @@ class RelativePlane implements Plane {
     return target.copy(localPlane).applyMatrix4(globalMatrix)
   }
 
-  set(normal: Vector3, constant: number): Plane {
+  set(normal: Vector3, constant: number): this {
     return this
   }
-  setComponents(x: number, y: number, z: number, w: number): Plane {
+  setComponents(x: number, y: number, z: number, w: number): this {
     return this
   }
-  setFromNormalAndCoplanarPoint(normal: Vector3, point: Vector3): Plane {
+  setFromNormalAndCoplanarPoint(normal: Vector3, point: Vector3): this {
     return this
   }
-  setFromCoplanarPoints(a: Vector3, b: Vector3, c: Vector3): Plane {
+  setFromCoplanarPoints(a: Vector3, b: Vector3, c: Vector3): this {
     return this
   }
   clone(): this {
-    return this.computeInto(new Plane()) as this
+    return this.computeInto(new Plane()) as unknown as this
   }
   copy(plane: Plane): this {
     this.computeInto(plane)
     return this
   }
-  normalize(): Plane {
+  normalize(): this {
     return this
   }
-  negate(): Plane {
+  negate(): this {
     return this
   }
   distanceToPoint(point: Vector3): number {
@@ -270,10 +428,10 @@ class RelativePlane implements Plane {
   coplanarPoint(target: Vector3): Vector3 {
     return this.computeInto(helperPlane).coplanarPoint(target)
   }
-  applyMatrix4(matrix: Matrix4, optionalNormalMatrix?: Matrix3): Plane {
+  applyMatrix4(matrix: Matrix4, optionalNormalMatrix?: Matrix3): this {
     return this
   }
-  translate(offset: Vector3): Plane {
+  translate(offset: Vector3): this {
     return this
   }
   equals(plane: Plane): boolean {
@@ -281,5 +439,11 @@ class RelativePlane implements Plane {
   }
   isIntersectionLine(l: any) {
     return this.computeInto(helperPlane).isIntersectionLine(l)
+  }
+  toJSON(): ReturnType<Plane['toJSON']> {
+    return this.computeInto(helperPlane).toJSON()
+  }
+  fromJSON(): this {
+    return this
   }
 }

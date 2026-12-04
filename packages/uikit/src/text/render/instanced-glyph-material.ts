@@ -1,91 +1,128 @@
-import { MeshBasicMaterial } from 'three'
+import { Texture } from 'three'
+import { MeshBasicNodeMaterial } from 'three/webgpu'
+import type { Node, NodeBuilder } from 'three/webgpu'
+import {
+  Discard,
+  If,
+  attribute,
+  clamp,
+  diffuseColor,
+  float,
+  fwidth,
+  length,
+  max,
+  min,
+  positionLocal,
+  pow,
+  select,
+  smoothstep,
+  texture,
+  uv,
+  varying,
+  vec2,
+  vec4,
+} from 'three/tsl'
 import { Font } from '../font.js'
+import { instanceMat4 } from '../../instance-attributes.js'
+import { computeClipOpacity, createClipDistances } from '../../panel/material/shader.js'
 
-export class InstancedGlyphMaterial extends MeshBasicMaterial {
-  constructor(font: Font) {
+type GlyphInputs = {
+  instanceMatrix: Node<'mat4'>
+  fontUv: Node<'vec2'>
+  rgba: Node<'vec4'>
+  renderSolid: Node<'float'>
+  clipDistances: Node<'vec4'>
+}
+
+let glyphInputs: GlyphInputs | undefined
+
+const fontPageNodes = new WeakMap<Texture, ReturnType<typeof texture>>()
+
+/**
+ * one texture node per font page, so all glyph materials of a font share their shader build
+ */
+function getFontPageNode(page: Texture) {
+  let node = fontPageNodes.get(page)
+  if (node == null) {
+    fontPageNodes.set(page, (node = texture(page)))
+  }
+  return node
+}
+
+/**
+ * per-glyph inputs from the instance attribute views of InstancedGlyphMesh (shared by all glyph materials)
+ */
+function getGlyphInputs(): GlyphInputs {
+  if (glyphInputs == null) {
+    const instanceMatrix = instanceMat4('uikitMatrix')
+    const uvOffset = attribute('instanceUVOffset', 'vec4')
+    glyphInputs = {
+      instanceMatrix,
+      fontUv: varying(uvOffset.xy.add(uv().mul(uvOffset.zw)), 'v_uikitFontUv'),
+      rgba: attribute('instanceRGBA', 'vec4'),
+      renderSolid: attribute('instanceRenderSolid', 'float'),
+      clipDistances: createClipDistances(instanceMatrix, instanceMat4('uikitClipping')),
+    }
+  }
+  return glyphInputs
+}
+
+/**
+ * MSDF glyph material (TSL port of the GLSL formerly injected via onBeforeCompile): median distance with screen-space
+ * anti-aliasing, gamma 1.3 on the coverage, solid rendering for synthetic glyphs, per-glyph color and instanced
+ * clipping, reading the per-glyph data from the instance attributes of InstancedGlyphMesh.
+ */
+export class InstancedGlyphMaterial extends MeshBasicNodeMaterial {
+  static get type(): string {
+    return 'InstancedGlyphMaterial'
+  }
+
+  /**
+   * the font page as a node property, so each font gets its own material cache key
+   */
+  public readonly fontPageNode: ReturnType<typeof texture>
+
+  constructor(public readonly font: Font) {
     super({
       transparent: true,
       depthWrite: false,
       toneMapped: false,
     })
+    this.fontPageNode = getFontPageNode(font.page)
+    // unlit like the original (a MeshBasicMaterial without maps); keeps scene lights out of the glyph shader
+    this.lights = false
+  }
 
-    this.onBeforeCompile = (parameters, renderer) => {
-      font.page.anisotropy = renderer.capabilities.getMaxAnisotropy()
-      parameters.uniforms.fontPage = { value: font.page }
-      parameters.uniforms.pageSize = { value: [font.pageWidth, font.pageHeight] }
-      parameters.uniforms.distanceRange = { value: font.distanceRange }
-      parameters.vertexShader =
-        `attribute vec4 instanceUVOffset;
-        varying vec2 fontUv;
-        attribute vec4 instanceRGBA;
-        varying vec4 rgba;
-        attribute mat4 instanceClipping;
-        varying mat4 clipping;
-        varying vec3 localPosition;
-        attribute float instanceRenderSolid;
-        varying float renderSolid;
-        ` + parameters.vertexShader
-      parameters.vertexShader = parameters.vertexShader.replace(
-        '#include <uv_vertex>',
-        `#include <uv_vertex>
-            fontUv = instanceUVOffset.xy + uv * instanceUVOffset.zw;
-            rgba = instanceRGBA;
-            clipping = instanceClipping;
-            localPosition = (instanceMatrix * vec4(position, 1.0)).xyz;
-            renderSolid = instanceRenderSolid;`,
-      )
-      parameters.fragmentShader =
-        `uniform sampler2D fontPage;
-            uniform vec2 pageSize;
-            uniform int distanceRange;
-        varying vec2 fontUv;
-        varying vec4 rgba;
-        varying mat4 clipping;
-        varying vec3 localPosition;
-        varying float renderSolid;
-        float median(float r, float g, float b) {
-            return max(min(r, g), min(max(r, g), b));
-        }
-        float getDistance() {
-            vec3 msdf = texture(fontPage, fontUv).rgb;
-            return median(msdf.r, msdf.g, msdf.b);
-        }
-        ` + parameters.fragmentShader
-      parameters.fragmentShader = parameters.fragmentShader.replace(
-        '#include <map_fragment>',
-        ` #include <map_fragment>
-          vec4 plane;
-          float distanceToPlane, distanceGradient;
-          float clipOpacity = 1.0;
-          for(int i = 0; i < 4; i++) {
-            plane = clipping[ i ];
-            distanceToPlane = dot( localPosition, plane.xyz ) + plane.w;
-            distanceGradient = max(fwidth( distanceToPlane ) / 2.0, 0.00001);
-            clipOpacity *= smoothstep( - distanceGradient, distanceGradient, distanceToPlane );
+  setupPosition(builder: NodeBuilder): Node {
+    positionLocal.assign(getGlyphInputs().instanceMatrix.mul(vec4(positionLocal, 1)).xyz)
+    return super.setupPosition(builder)
+  }
 
-            if ( clipOpacity == 0.0 ) discard;
-          }
-          // Distance to the edge of the glyph in texels.
-          float dist = (getDistance() - 0.5) * float(distanceRange);
-
-          // Calculate the antialiasing distance based on the number of texels per screen pixel.
-          float aaDist = length(fwidth(fontUv * pageSize)) * 0.5;
-
-          // Clamp the antialiasing distance to avoid excessive blurring.
-          aaDist = clamp(aaDist, 0.0, float(distanceRange) * 0.5);
-
-          float alpha = smoothstep(-aaDist, aaDist, dist);
-
-          if (alpha <= 0.0 && renderSolid <= 0.5) discard;
-
-          // Apply gamma correction to improve text appearance, or override for synthetic solid glyphs.
-          float gamma = 1.3;
-          alpha = renderSolid > 0.5 ? 1.0 : pow(alpha, 1.0 / gamma);
-
-          diffuseColor.a *= clipOpacity * alpha;
-          diffuseColor *= rgba;
-            `,
-      )
-    }
+  setupDiffuseColor(builder: NodeBuilder): void {
+    super.setupDiffuseColor(builder)
+    const font = this.font
+    font.page.anisotropy = builder.renderer.getMaxAnisotropy()
+    const { fontUv, rgba, renderSolid, clipDistances } = getGlyphInputs()
+    const clipOpacity = computeClipOpacity(clipDistances)
+    If(clipOpacity.equal(0), () => {
+      Discard()
+    })
+    const distanceRange = float(font.distanceRange)
+    const pageSize = vec2(font.pageWidth, font.pageHeight)
+    const msdf = (this.fontPageNode.sample(fontUv) as unknown as Node<'vec4'>).rgb
+    const median = max(min(msdf.r, msdf.g), min(max(msdf.r, msdf.g), msdf.b))
+    // distance to the edge of the glyph in texels
+    const dist = median.sub(0.5).mul(distanceRange)
+    // anti-aliasing distance from the number of texels per screen pixel, clamped to avoid excessive blurring
+    const aaDist = clamp(length(fwidth(fontUv.mul(pageSize))).mul(0.5), 0, distanceRange.mul(0.5))
+    const alpha = smoothstep(aaDist.negate(), aaDist, dist).toVar('uikitGlyphAlpha')
+    If(alpha.lessThanEqual(0).and(renderSolid.lessThanEqual(0.5)), () => {
+      Discard()
+    })
+    // gamma correction to improve text appearance, or override for synthetic solid glyphs
+    const gamma = float(1.3)
+    const coverage = select(renderSolid.greaterThan(0.5), float(1), pow(alpha, float(1).div(gamma)))
+    diffuseColor.a.assign(diffuseColor.a.mul(clipOpacity.mul(coverage)))
+    diffuseColor.assign(diffuseColor.mul(rgba))
   }
 }

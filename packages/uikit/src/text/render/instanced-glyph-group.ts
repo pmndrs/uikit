@@ -107,7 +107,7 @@ export class InstancedGlyphGroup {
       return
     }
 
-    if (this.mesh == null || this.mesh.count >= this.instanceMatrix.count) {
+    if (this.mesh == null || this.mesh.instanceCount >= this.instanceMatrix.count) {
       //requesting insert because no space available
       this.requestedGlyphs.push(glyph)
       this.root.requestFrame?.()
@@ -115,10 +115,10 @@ export class InstancedGlyphGroup {
     }
 
     //inserting at the end because space available
-    const index = this.mesh.count
+    const index = this.mesh.instanceCount
     this.glyphs[index] = glyph
     glyph.activate(index)
-    this.mesh.count += 1
+    this.mesh.instanceCount += 1
     this.root.requestRender?.()
     return
   }
@@ -149,7 +149,7 @@ export class InstancedGlyphGroup {
     if (glyph.index === this.glyphs.length - 1) {
       //remove at the end
       this.glyphs.length -= 1
-      this.mesh!.count -= 1
+      this.mesh!.instanceCount -= 1
       glyph.index = undefined
       return
     }
@@ -193,14 +193,14 @@ export class InstancedGlyphGroup {
     }
     this.timeTillDecimate = undefined
     this.resize(requiredSize)
-    const indexOffset = this.mesh!.count
+    const indexOffset = this.mesh!.instanceCount
     const requestedGlyphsLength = this.requestedGlyphs.length
     for (let i = 0; i < requestedGlyphsLength; i++) {
       const glyph = this.requestedGlyphs[i]!
       glyph.activate(indexOffset + i)
       this.glyphs[indexOffset + i] = glyph
     }
-    this.mesh!.count += requestedGlyphsLength
+    this.mesh!.instanceCount += requestedGlyphsLength
     this.mesh!.visible = true
     this.requestedGlyphs.length = 0
   }
@@ -247,7 +247,7 @@ export class InstancedGlyphGroup {
         this.glyphs.splice(holeIndex - i, 1)
         i++
       }
-      copyBuffer(afterPrevHoleIndex - i, afterPrevHoleIndex, oldMesh.count, oldMesh, this.mesh)
+      copyBuffer(afterPrevHoleIndex - i, afterPrevHoleIndex, oldMesh.instanceCount, oldMesh, this.mesh)
 
       if (this.holeIndicies.length > 0) {
         for (let i = this.holeIndicies[0]!; i < this.glyphs.length; i++) {
@@ -263,7 +263,7 @@ export class InstancedGlyphGroup {
 
     //finalizing the new mesh
     setupRenderOrder(this.mesh, { peek: () => this.root }, { value: this.orderInfo })
-    this.mesh.count = this.glyphs.length
+    this.mesh.instanceCount = this.glyphs.length
     this.object.addUnsafe(this.mesh)
   }
 

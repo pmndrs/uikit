@@ -130,12 +130,12 @@ describe('InstancedPanelMesh.clone()', () => {
     const instanceClipping = new InstancedBufferAttribute(new Float32Array(16), 16)
 
     const mesh = new InstancedPanelMesh(root, instanceMatrix, instanceData, instanceClipping)
-    mesh.count = 5
+    mesh.instanceCount = 5
 
     const cloned = mesh.clone()
     expect(cloned).to.be.instanceOf(InstancedPanelMesh)
     expect(cloned).to.not.equal(mesh)
-    expect(cloned.count).to.equal(5)
+    expect(cloned.instanceCount).to.equal(5)
     expect(cloned.instanceMatrix).to.equal(instanceMatrix)
   })
 
@@ -154,12 +154,12 @@ describe('InstancedGlyphMesh.clone()', () => {
     const material = new MeshBasicMaterial()
 
     const mesh = new InstancedGlyphMesh(root, buf, buf, buf, buf, buf, material)
-    mesh.count = 3
+    mesh.instanceCount = 3
 
     const cloned = mesh.clone()
     expect(cloned).to.be.instanceOf(InstancedGlyphMesh)
     expect(cloned).to.not.equal(mesh)
-    expect(cloned.count).to.equal(3)
+    expect(cloned.instanceCount).to.equal(3)
     expect(cloned.material).to.equal(material)
   })
 

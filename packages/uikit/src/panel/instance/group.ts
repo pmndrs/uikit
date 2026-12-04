@@ -78,7 +78,7 @@ export class InstancedPanelGroup {
     if (this.mesh == null) {
       return
     }
-    this.mesh.count = count
+    this.mesh.instanceCount = count
     this.mesh.visible = count > 0
     this.root.requestRender?.()
   }
@@ -159,7 +159,7 @@ export class InstancedPanelGroup {
     } else {
       updateSortedBucketsAllocation(this.buckets, this.activateElement, this.bufferCopyWithin)
     }
-    this.mesh!.count = this.elementCount
+    this.mesh!.instanceCount = this.elementCount
     this.mesh!.visible = true
   }
 
