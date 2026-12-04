@@ -187,12 +187,10 @@ for (let i = 0; i < 4; i++) {
 
 export function createGlobalClippingPlanes(component: Component) {
   const getGlobalMatrix = () => component.root.peek().component.parent?.matrixWorld
+  const getLocalPlanes = () => component.parentContainer.peek()?.clippingRect.value?.planes
   const planes = new Array(4)
     .fill(undefined)
-    .map<Plane>(
-      (_, i) =>
-        new RelativePlane(() => component.parentContainer.peek()?.clippingRect.value?.planes[i], getGlobalMatrix),
-    )
+    .map<Plane>((_, i) => new RelativePlane(() => getLocalPlanes()?.[i], getGlobalMatrix, getLocalPlanes))
   return planes
 }
 
@@ -212,17 +210,100 @@ function writePlanes(planes: Array<Plane>, elements: ArrayLike<number> & { [inde
 }
 
 /**
+ * Remembers the inputs the 4 planes were last computed from, so the planes (each a plane copy plus a matrix
+ * transformation with a normal matrix inversion) are only recomputed when the clipping rect (layout, scroll) or the
+ * global matrix of the root changed, instead of on every frame for every clipped element.
+ */
+class PlanesInputCache {
+  private valid = false
+  private readonly sources: Array<unknown> = [undefined, undefined, undefined, undefined]
+  private readonly matrixElements = new Float64Array(16)
+  private hasMatrix = false
+  private readonly planeValues = new Float64Array(16)
+
+  /**
+   * @returns true if the planes need to be recomputed
+   */
+  update(planes: Array<Plane>): boolean {
+    let changed = !this.valid
+    this.valid = true
+    let checkedMatrix: Matrix4 | undefined
+    let checkedLocalPlanes: (() => ReadonlyArray<Plane> | undefined) | undefined
+    for (let i = 0; i < 4; i++) {
+      const plane = planes[i]!
+      if (!(plane instanceof RelativePlane)) {
+        changed = this.updatePlaneValues(i, plane) || changed
+        continue
+      }
+      if (plane.getLocalPlanes == null || plane.getLocalPlanes !== checkedLocalPlanes) {
+        // planes of the same clipping rect share getLocalPlanes: one read checks all of them
+        checkedLocalPlanes = plane.getLocalPlanes
+        const source = plane.getLocalPlanes != null ? plane.getLocalPlanes() : plane.getLocalPlane()
+        if (source !== this.sources[i]) {
+          this.sources[i] = source
+          changed = true
+        }
+      }
+      const matrix = plane.getGlobalMatrix()
+      if (matrix === checkedMatrix) {
+        continue
+      }
+      checkedMatrix = matrix
+      if (matrix == null) {
+        changed ||= this.hasMatrix
+        this.hasMatrix = false
+      } else if (!this.hasMatrix || !elementsEqual(this.matrixElements, matrix.elements)) {
+        this.matrixElements.set(matrix.elements)
+        this.hasMatrix = true
+        changed = true
+      }
+    }
+    return changed
+  }
+
+  private updatePlaneValues(index: number, { normal, constant }: Plane): boolean {
+    const values = this.planeValues
+    const offset = index * 4
+    if (
+      values[offset] === normal.x &&
+      values[offset + 1] === normal.y &&
+      values[offset + 2] === normal.z &&
+      values[offset + 3] === constant
+    ) {
+      return false
+    }
+    values[offset] = normal.x
+    values[offset + 1] = normal.y
+    values[offset + 2] = normal.z
+    values[offset + 3] = constant
+    return true
+  }
+}
+
+function elementsEqual(cached: Float64Array, elements: ArrayLike<number>): boolean {
+  for (let i = 0; i < 16; i++) {
+    if (cached[i] !== elements[i]) {
+      return false
+    }
+  }
+  return true
+}
+
+/**
  * Value of the per-object clipping uniform (see `getObjectClippingMaskNode`): reads like a Matrix4 whose columns are
- * the 4 planes (normal, constant), recomputed from `planes` (e.g. `createGlobalClippingPlanes`) on every read, i.e.
- * when the renderer updates the uniform before drawing, like WebGLRenderer re-read `material.clippingPlanes` per draw.
+ * the 4 planes (normal, constant), recomputed from `planes` (e.g. `createGlobalClippingPlanes`) when read after their
+ * inputs changed (the renderer reads it when it updates the uniform before drawing).
  */
 export class ClippingPlanesValue {
   readonly data: Fix_TS_56_Float32Array = new Float32Array(16)
+  private readonly inputCache = new PlanesInputCache()
 
   constructor(readonly planes: Array<Plane>) {}
 
   get elements(): Fix_TS_56_Float32Array {
-    writePlanes(this.planes, this.data)
+    if (this.inputCache.update(this.planes)) {
+      writePlanes(this.planes, this.data)
+    }
     return this.data
   }
 
@@ -252,7 +333,12 @@ function createPlanesMask(planesNode: Node<'mat4'>): Node<'bool'> {
  */
 export function createClippingMaskNode(planes: Array<Plane>): Node<'bool'> {
   const matrix = new Matrix4()
-  const planesNode = uniform(matrix).onRenderUpdate(() => writePlanes(planes, matrix.elements))
+  const inputCache = new PlanesInputCache()
+  const planesNode = uniform(matrix).onRenderUpdate(() => {
+    if (inputCache.update(planes)) {
+      writePlanes(planes, matrix.elements)
+    }
+  })
   return createPlanesMask(planesNode as unknown as Node<'mat4'>)
 }
 
@@ -332,7 +418,11 @@ export function applyClippingMask(material: Material | Array<Material>, maskNode
   const target = material as ClippableMaterial
   let state = target[clippingStateKey]
   if (state == null) {
-    state = { maskNode: target.maskNode ?? null, maskShadowNode: target.maskShadowNode ?? null, applied: undefined }
+    state = {
+      maskNode: target.maskNode ?? null,
+      maskShadowNode: target.maskShadowNode ?? null,
+      applied: undefined,
+    }
     target[clippingStateKey] = state
   }
   if (state.applied === maskNode) {
@@ -366,8 +456,13 @@ class RelativePlane implements Plane {
   isPlane = true as const
 
   constructor(
-    private getLocalPlane: () => Plane | undefined,
-    private getGlobalMatrix: () => Matrix4 | undefined,
+    readonly getLocalPlane: () => Plane | undefined,
+    readonly getGlobalMatrix: () => Matrix4 | undefined,
+    /**
+     * optional getter of the array the local plane is taken from (shared by the 4 planes of a clipping rect), lets
+     * PlanesInputCache check the 4 planes with one read
+     */
+    readonly getLocalPlanes?: () => ReadonlyArray<Plane> | undefined,
   ) {}
 
   computeInto(target: Plane): Plane {
