@@ -12,11 +12,29 @@ export function createDefaultConfig(Config: Yoga['Config']) {
 }
 
 const create = signal<(() => Node) | undefined>(undefined)
-loadYoga()
-  .then(({ Node, Config }) => {
-    const config = createDefaultConfig(Config)
-    create.value = () => Node.create(config)
-  })
-  .catch(console.error)
+let loading = false
 
-export const createYogaNode = () => create.value?.()
+/**
+ * starts loading yoga (decoding and compiling its wasm) when the first node is requested instead of when uikit is
+ * imported, so importing uikit has no side effects and apps that never create a component never pay for it
+ */
+function startLoadingYoga(): void {
+  if (loading) {
+    return
+  }
+  loading = true
+  loadYoga()
+    .then(({ Node, Config }) => {
+      const config = createDefaultConfig(Config)
+      create.value = () => Node.create(config)
+    })
+    .catch(console.error)
+}
+
+/**
+ * returns undefined until yoga is loaded; reading it inside an effect re-runs the effect once yoga is available
+ */
+export const createYogaNode = () => {
+  startLoadingYoga()
+  return create.value?.()
+}

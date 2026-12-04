@@ -3,7 +3,7 @@ import { DataTexture, Group } from 'three'
 import { Container, Image } from '../src/index.js'
 import { ClippingPlanesValue } from '../src/clipping.js'
 
-function setup() {
+async function setup() {
   const group = new Group()
   const root = new Container({ width: 200, height: 100 })
   const list = new Container({ width: 200, height: 100, overflow: 'scroll', flexDirection: 'column' })
@@ -15,6 +15,11 @@ function setup() {
     root.update(1 / 60)
     group.updateMatrixWorld()
   }
+  // yoga loads asynchronously when the first component is created
+  for (let i = 0; i < 100 && image.size.value == null; i++) {
+    await new Promise((resolve) => setTimeout(resolve, 10))
+    frame()
+  }
   frame()
   frame()
   return { group, list, image, frame }
@@ -24,16 +29,16 @@ function setup() {
 const fresh = (value: ClippingPlanesValue) => Array.from(new ClippingPlanesValue(value.planes).elements)
 
 describe('ClippingPlanesValue', () => {
-  it('returns the same planes as a fresh computation when nothing changed', () => {
-    const { image } = setup()
+  it('returns the same planes as a fresh computation when nothing changed', async () => {
+    const { image } = await setup()
     const value = image.uikitClippingPlanes
     const first = Array.from(value.elements)
     expect(Array.from(value.elements)).to.deep.equal(first)
     expect(first).to.deep.equal(fresh(value))
   })
 
-  it('recomputes the planes when the root moves', () => {
-    const { group, image, frame } = setup()
+  it('recomputes the planes when the root moves', async () => {
+    const { group, image, frame } = await setup()
     const value = image.uikitClippingPlanes
     const before = Array.from(value.elements)
     group.position.set(1, 2, 3)
@@ -44,8 +49,8 @@ describe('ClippingPlanesValue', () => {
     expect(after).to.deep.equal(fresh(value))
   })
 
-  it('recomputes the planes when the clipping rect changes', () => {
-    const { list, image, frame } = setup()
+  it('recomputes the planes when the clipping rect changes', async () => {
+    const { list, image, frame } = await setup()
     const value = image.uikitClippingPlanes
     const before = Array.from(value.elements)
     list.setProperties({ height: 60 })
