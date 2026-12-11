@@ -40,17 +40,6 @@
     "vite": "^5.4.14",
     "vitexec": "^0.1.8"
   },
-  "pnpm": {
-    "overrides": {
-      "three-stdlib": "^2.36.1"
-    },
-    "onlyBuiltDependencies": [
-      "esbuild",
-      "protobufjs",
-      "core-js",
-      "sharp"
-    ]
-  },
   "scripts": {
     "build:all": "pnpm -r convert && pnpm -r generate && pnpm -r build",
     "test:docs": "node scripts/check-docs-mdx.mjs"
