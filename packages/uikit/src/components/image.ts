@@ -9,17 +9,21 @@ import {
 import { Signal, computed, effect, signal } from '@preact/signals-core'
 import { BaseOutProperties, InProperties, WithSignal } from '../properties/index.js'
 import { Component } from './component.js'
-import { Matrix3, SRGBColorSpace, Texture, TextureLoader, Vector2Tuple } from 'three'
+import { Matrix3, Matrix4, SRGBColorSpace, Texture, TextureLoader, Vector2Tuple } from 'three'
 import { abortableEffect, loadResourceWithParams, setupMatrixWorldUpdate } from '../utils.js'
 import {
+  createPanelDataValue,
   createPanelMaterial,
   createPanelMaterialConfig,
-  PanelDepthMaterial,
-  PanelDistanceMaterial,
   PanelMaterialConfig,
   writeColor,
 } from '../panel/material/index.js'
-import { createGlobalClippingPlanes } from '../clipping.js'
+import {
+  applyClippingMask,
+  ClippingPlanesValue,
+  createGlobalClippingPlanes,
+  getObjectClippingMaskNode,
+} from '../clipping.js'
 import { Inset } from '../flex/index.js'
 import { ElementType, setupOrderInfo, setupRenderOrder } from '../order.js'
 import { componentDefaults } from '../properties/defaults.js'
@@ -55,6 +59,12 @@ export class Image<
   OutProperties extends ImageOutProperties<unknown> = ImageOutProperties<string | Texture>,
 > extends Component<OutProperties> {
   readonly texture = signal<Texture | undefined>(undefined)
+
+  /**
+   * per-object inputs of the (shared) panel material nodes
+   */
+  readonly uikitPanelData: Matrix4
+  readonly uikitClippingPlanes: ClippingPlanesValue
 
   constructor(
     inputProperties?: InProperties<OutProperties>,
@@ -97,7 +107,8 @@ export class Image<
       )
     }
 
-    const clippingPlanes = createGlobalClippingPlanes(this)
+    // shader clipping (also of the shadow, the panel material has clipShadows) by the parent's clipping rect
+    this.uikitClippingPlanes = new ClippingPlanesValue(createGlobalClippingPlanes(this))
     const isMeshVisible = getImageMaterialConfig().computedIsVisibile(
       this.properties,
       this.borderInset,
@@ -107,10 +118,7 @@ export class Image<
 
     const data = new Float32Array(16)
     const info = { data: data, type: 'normal' } as const
-    this.customDepthMaterial = new PanelDepthMaterial(info)
-    this.customDistanceMaterial = new PanelDistanceMaterial(info)
-    this.customDepthMaterial.clippingPlanes = clippingPlanes
-    this.customDistanceMaterial.clippingPlanes = clippingPlanes
+    this.uikitPanelData = createPanelDataValue(data)
 
     abortableEffect(() => {
       this.material.depthTest = this.properties.value.depthTest
@@ -130,7 +138,7 @@ export class Image<
         resolvePanelMaterialClassProperty(this.properties.value.panelMaterialClass),
         info,
       )
-      material.clippingPlanes = clippingPlanes
+      applyClippingMask(material, getObjectClippingMaskNode())
       ;(material as any).map = (this.material as any).map
       material.depthWrite = this.material.depthWrite
       material.depthTest = this.material.depthTest
@@ -257,7 +265,7 @@ export class Image<
         aspectRatio.value = undefined
         return
       }
-      const image = tex.source.data
+      const image = tex.source.data as any
       const width = image.videoWidth ?? image.naturalWidth ?? image.width
       const height = image.videoHeight ?? image.naturalHeight ?? image.height
       aspectRatio.value = width / height

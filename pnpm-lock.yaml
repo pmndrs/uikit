@@ -15,16 +15,16 @@ importers:
         version: 3.1.1
       '@react-three/drei':
         specifier: ^10.4.2
-        version: 10.4.2(@react-three/fiber@9.0.0-rc.10(@types/react@19.0.8)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)(three@0.183.2)(use-sync-external-store@1.4.0(react@19.0.0)))(@types/react@19.0.8)(@types/three@0.175.0)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)(three@0.183.2)
+        version: 10.4.2(@react-three/fiber@9.0.0-rc.10(@types/react@19.0.8)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)(three@0.187.0)(use-sync-external-store@1.4.0(react@19.0.0)))(@types/react@19.0.8)(@types/three@0.187.0)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)(three@0.187.0)
       '@react-three/eslint-plugin':
         specifier: ^0.1.1
         version: 0.1.2
       '@react-three/fiber':
         specifier: rc
-        version: 9.0.0-rc.10(@types/react@19.0.8)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)(three@0.183.2)(use-sync-external-store@1.4.0(react@19.0.0))
+        version: 9.0.0-rc.10(@types/react@19.0.8)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)(three@0.187.0)(use-sync-external-store@1.4.0(react@19.0.0))
       '@react-three/xr':
         specifier: ^6.6.29
-        version: 6.6.29(@react-three/fiber@9.0.0-rc.10(@types/react@19.0.8)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)(three@0.183.2)(use-sync-external-store@1.4.0(react@19.0.0)))(@types/react@19.0.8)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)(three@0.183.2)
+        version: 6.6.29(@react-three/fiber@9.0.0-rc.10(@types/react@19.0.8)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)(three@0.187.0)(use-sync-external-store@1.4.0(react@19.0.0)))(@types/react@19.0.8)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)(three@0.187.0)
       '@types/chai':
         specifier: ^4.3.10
         version: 4.3.20
@@ -44,8 +44,8 @@ importers:
         specifier: ^19
         version: 19.0.3(@types/react@19.0.8)
       '@types/three':
-        specifier: 0.175.0
-        version: 0.175.0
+        specifier: 0.187.0
+        version: 0.187.0
       '@typescript-eslint/eslint-plugin':
         specifier: ^7.0.2
         version: 7.18.0(@typescript-eslint/parser@7.18.0(eslint@8.57.1)(typescript@5.7.3))(eslint@8.57.1)(typescript@5.7.3)
@@ -104,8 +104,8 @@ importers:
         specifier: ^19
         version: 19.0.0(react@19.0.0)
       three:
-        specifier: ^0.183.2
-        version: 0.183.2
+        specifier: ^0.187.0
+        version: 0.187.0
       ts-node:
         specifier: ^10.9.2
         version: 10.9.2(@types/node@20.17.16)(typescript@5.7.3)
@@ -153,25 +153,25 @@ importers:
         version: 1.8.0
       '@react-three/drei':
         specifier: ^9.121.4
-        version: 9.121.4(@react-three/fiber@8.17.12(@types/react@18.3.18)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(three@0.183.2))(@types/react@18.3.18)(@types/three@0.175.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(three@0.183.2)(use-sync-external-store@1.4.0(react@18.3.1))
+        version: 9.121.4(@react-three/fiber@8.17.12(@types/react@18.3.18)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(three@0.187.0))(@types/react@18.3.18)(@types/three@0.187.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(three@0.187.0)(use-sync-external-store@1.4.0(react@18.3.1))
       '@react-three/fiber':
         specifier: ^8.17.12
-        version: 8.17.12(@types/react@18.3.18)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(three@0.183.2)
+        version: 8.17.12(@types/react@18.3.18)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(three@0.187.0)
       '@react-three/rapier':
         specifier: ^1.3.0
-        version: 1.5.0(@react-three/fiber@8.17.12(@types/react@18.3.18)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(three@0.183.2))(react@18.3.1)(three@0.183.2)
+        version: 1.5.0(@react-three/fiber@8.17.12(@types/react@18.3.18)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(three@0.187.0))(react@18.3.1)(three@0.187.0)
       '@react-three/uikit':
         specifier: 0.8.21
-        version: 0.8.21(@react-three/fiber@8.17.12(@types/react@18.3.18)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(three@0.183.2))(@types/react@18.3.18)(react@18.3.1)(three@0.183.2)(ts-node@10.9.2(@types/node@20.17.16)(typescript@5.7.3))
+        version: 0.8.21(@react-three/fiber@8.17.12(@types/react@18.3.18)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(three@0.187.0))(@types/react@18.3.18)(react@18.3.1)(three@0.187.0)(ts-node@10.9.2(@types/node@20.17.16)(typescript@5.7.3))
       '@react-three/uikit-default':
         specifier: 0.8.21
-        version: 0.8.21(@react-three/fiber@8.17.12(@types/react@18.3.18)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(three@0.183.2))(@types/react@18.3.18)(react@18.3.1)(three@0.183.2)(ts-node@10.9.2(@types/node@20.17.16)(typescript@5.7.3))
+        version: 0.8.21(@react-three/fiber@8.17.12(@types/react@18.3.18)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(three@0.187.0))(@types/react@18.3.18)(react@18.3.1)(three@0.187.0)(ts-node@10.9.2(@types/node@20.17.16)(typescript@5.7.3))
       '@react-three/uikit-lucide':
         specifier: 0.8.21
-        version: 0.8.21(@react-three/fiber@8.17.12(@types/react@18.3.18)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(three@0.183.2))(@types/react@18.3.18)(react@18.3.1)(three@0.183.2)(ts-node@10.9.2(@types/node@20.17.16)(typescript@5.7.3))
+        version: 0.8.21(@react-three/fiber@8.17.12(@types/react@18.3.18)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(three@0.187.0))(@types/react@18.3.18)(react@18.3.1)(three@0.187.0)(ts-node@10.9.2(@types/node@20.17.16)(typescript@5.7.3))
       '@splinetool/r3f-spline':
         specifier: ^1.0.2
-        version: 1.0.2(@react-three/fiber@8.17.12(@types/react@18.3.18)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(three@0.183.2))(@splinetool/loader@1.9.59(three@0.183.2))
+        version: 1.0.2(@react-three/fiber@8.17.12(@types/react@18.3.18)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(three@0.187.0))(@splinetool/loader@1.9.59(three@0.187.0))
       '@types/react':
         specifier: ^18
         version: 18.3.18
@@ -180,7 +180,7 @@ importers:
         version: 18.3.5(@types/react@18.3.18)
       maath:
         specifier: ^0.10.7
-        version: 0.10.8(@types/three@0.175.0)(three@0.183.2)
+        version: 0.10.8(@types/three@0.187.0)(three@0.187.0)
       react:
         specifier: ^18
         version: 18.3.1
@@ -413,13 +413,12 @@ importers:
       '@pmndrs/uikit-lucide':
         specifier: workspace:^
         version: link:../../../icons/lucide/core
-      zod:
-        specifier: ^4.4.3
-        version: 4.4.3
-    devDependencies:
       '@preact/signals-core':
         specifier: ^1.5.1
         version: 1.8.0
+      zod:
+        specifier: ^4.4.3
+        version: 4.4.3
 
   packages/kits/horizon/react:
     dependencies:
@@ -470,10 +469,10 @@ importers:
     devDependencies:
       '@react-three/fiber':
         specifier: rc
-        version: 9.0.0-rc.10(@types/react@19.1.8)(react-dom@19.1.0(react@19.1.0))(react@19.1.0)(three@0.183.2)(use-sync-external-store@1.4.0(react@19.1.0))
+        version: 9.0.0-rc.10(@types/react@19.1.8)(react-dom@19.1.0(react@19.1.0))(react@19.1.0)(three@0.187.0)(use-sync-external-store@1.4.0(react@19.1.0))
       '@react-three/test-renderer':
         specifier: ^9.1.0
-        version: 9.1.0(@react-three/fiber@9.0.0-rc.10(@types/react@19.1.8)(react-dom@19.1.0(react@19.1.0))(react@19.1.0)(three@0.183.2)(use-sync-external-store@1.4.0(react@19.1.0)))(react@19.1.0)(three@0.183.2)
+        version: 9.1.0(@react-three/fiber@9.0.0-rc.10(@types/react@19.1.8)(react-dom@19.1.0(react@19.1.0))(react@19.1.0)(three@0.187.0)(use-sync-external-store@1.4.0(react@19.1.0)))(react@19.1.0)(three@0.187.0)
       '@testing-library/react':
         specifier: ^16.3.0
         version: 16.3.0(@testing-library/dom@10.4.1)(@types/react-dom@19.0.3(@types/react@19.1.8))(@types/react@19.1.8)(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
@@ -505,8 +504,8 @@ importers:
         specifier: ^1.2.4
         version: 1.2.4
       three:
-        specifier: '>=0.162'
-        version: 0.176.0
+        specifier: '>=0.187'
+        version: 0.187.0
       yoga-layout:
         specifier: ^3.2.1
         version: 3.2.1
@@ -814,6 +813,10 @@ packages:
       { integrity: sha512-Vd/9EVDiu6PPJt9yAh6roZP6El1xHrdvIVGjyBsHR0RYwNHgL7FJPyIIW4fANJNG6FtyZfvlRPpFI4ZM/lubvw== }
     engines: { node: '>=18' }
 
+  '@dimforge/rapier3d-compat@0.12.0':
+    resolution:
+      { integrity: sha512-uekIGetywIgopfD97oDL5PfeezkFpNhwlzlaEYNOA0N6ghdsOvh/HYjSMek5Q2O1PYvRSDFcqFVJl4r4ZBwOow== }
+
   '@dimforge/rapier3d-compat@0.14.0':
     resolution:
       { integrity: sha512-/uHrUzS+CRQ+NQrrJCEDUkhwHlNsAAexbNXgbN9sHY+GwR+SFFAFrxRr8Llf5/AJZzqiLANdQIfJ63Cw4gJVqw== }
@@ -1061,6 +1064,7 @@ packages:
   '@fortawesome/react-fontawesome@0.2.2':
     resolution:
       { integrity: sha512-EnkrprPNqI6SXJl//m29hpaNzOp1bruISWaOiRtkMi/xSvHJlzc2j2JAYS7egxt/EbjSNV/k6Xy0AQI6vB2+1g== }
+    deprecated: v0.2.x is no longer supported. Unless you are still using FontAwesome 5, please update to v3.1.1 or greater.
     peerDependencies:
       '@fortawesome/fontawesome-svg-core': ~1 || ~6
       react: '>=16.3'
@@ -1656,6 +1660,7 @@ packages:
     engines: { node: '>= 10' }
     cpu: [arm64]
     os: [linux]
+    libc: [glibc]
 
   '@napi-rs/nice-linux-arm64-musl@1.0.1':
     resolution:
@@ -1663,6 +1668,7 @@ packages:
     engines: { node: '>= 10' }
     cpu: [arm64]
     os: [linux]
+    libc: [musl]
 
   '@napi-rs/nice-linux-ppc64-gnu@1.0.1':
     resolution:
@@ -1670,6 +1676,7 @@ packages:
     engines: { node: '>= 10' }
     cpu: [ppc64]
     os: [linux]
+    libc: [glibc]
 
   '@napi-rs/nice-linux-riscv64-gnu@1.0.1':
     resolution:
@@ -1677,6 +1684,7 @@ packages:
     engines: { node: '>= 10' }
     cpu: [riscv64]
     os: [linux]
+    libc: [glibc]
 
   '@napi-rs/nice-linux-s390x-gnu@1.0.1':
     resolution:
@@ -1684,6 +1692,7 @@ packages:
     engines: { node: '>= 10' }
     cpu: [s390x]
     os: [linux]
+    libc: [glibc]
 
   '@napi-rs/nice-linux-x64-gnu@1.0.1':
     resolution:
@@ -1691,6 +1700,7 @@ packages:
     engines: { node: '>= 10' }
     cpu: [x64]
     os: [linux]
+    libc: [glibc]
 
   '@napi-rs/nice-linux-x64-musl@1.0.1':
     resolution:
@@ -1698,6 +1708,7 @@ packages:
     engines: { node: '>= 10' }
     cpu: [x64]
     os: [linux]
+    libc: [musl]
 
   '@napi-rs/nice-win32-arm64-msvc@1.0.1':
     resolution:
@@ -2038,6 +2049,7 @@ packages:
     engines: { node: '>= 10' }
     cpu: [arm64]
     os: [linux]
+    libc: [glibc]
 
   '@resvg/resvg-js-linux-arm64-musl@2.6.2':
     resolution:
@@ -2045,6 +2057,7 @@ packages:
     engines: { node: '>= 10' }
     cpu: [arm64]
     os: [linux]
+    libc: [musl]
 
   '@resvg/resvg-js-linux-x64-gnu@2.6.2':
     resolution:
@@ -2052,6 +2065,7 @@ packages:
     engines: { node: '>= 10' }
     cpu: [x64]
     os: [linux]
+    libc: [glibc]
 
   '@resvg/resvg-js-linux-x64-musl@2.6.2':
     resolution:
@@ -2059,6 +2073,7 @@ packages:
     engines: { node: '>= 10' }
     cpu: [x64]
     os: [linux]
+    libc: [musl]
 
   '@resvg/resvg-js-win32-arm64-msvc@2.6.2':
     resolution:
@@ -2132,60 +2147,70 @@ packages:
       { integrity: sha512-3pA7xecItbgOs1A5H58dDvOUEboG5UfpTq3WzAdF54acBbUM+olDJAPkgj1GRJ4ZqE12DZ9/hNS2QZk166v92A== }
     cpu: [arm]
     os: [linux]
+    libc: [glibc]
 
   '@rollup/rollup-linux-arm-musleabihf@4.32.0':
     resolution:
       { integrity: sha512-Y7XUZEVISGyge51QbYyYAEHwpGgmRrAxQXO3siyYo2kmaj72USSG8LtlQQgAtlGfxYiOwu+2BdbPjzEpcOpRmQ== }
     cpu: [arm]
     os: [linux]
+    libc: [musl]
 
   '@rollup/rollup-linux-arm64-gnu@4.32.0':
     resolution:
       { integrity: sha512-r7/OTF5MqeBrZo5omPXcTnjvv1GsrdH8a8RerARvDFiDwFpDVDnJyByYM/nX+mvks8XXsgPUxkwe/ltaX2VH7w== }
     cpu: [arm64]
     os: [linux]
+    libc: [glibc]
 
   '@rollup/rollup-linux-arm64-musl@4.32.0':
     resolution:
       { integrity: sha512-HJbifC9vex9NqnlodV2BHVFNuzKL5OnsV2dvTw6e1dpZKkNjPG6WUq+nhEYV6Hv2Bv++BXkwcyoGlXnPrjAKXw== }
     cpu: [arm64]
     os: [linux]
+    libc: [musl]
 
   '@rollup/rollup-linux-loongarch64-gnu@4.32.0':
     resolution:
       { integrity: sha512-VAEzZTD63YglFlWwRj3taofmkV1V3xhebDXffon7msNz4b14xKsz7utO6F8F4cqt8K/ktTl9rm88yryvDpsfOw== }
     cpu: [loong64]
     os: [linux]
+    libc: [glibc]
 
   '@rollup/rollup-linux-powerpc64le-gnu@4.32.0':
     resolution:
       { integrity: sha512-Sts5DST1jXAc9YH/iik1C9QRsLcCoOScf3dfbY5i4kH9RJpKxiTBXqm7qU5O6zTXBTEZry69bGszr3SMgYmMcQ== }
     cpu: [ppc64]
     os: [linux]
+    libc: [glibc]
 
   '@rollup/rollup-linux-riscv64-gnu@4.32.0':
     resolution:
       { integrity: sha512-qhlXeV9AqxIyY9/R1h1hBD6eMvQCO34ZmdYvry/K+/MBs6d1nRFLm6BOiITLVI+nFAAB9kUB6sdJRKyVHXnqZw== }
     cpu: [riscv64]
     os: [linux]
+    libc: [glibc]
 
   '@rollup/rollup-linux-s390x-gnu@4.32.0':
     resolution:
       { integrity: sha512-8ZGN7ExnV0qjXa155Rsfi6H8M4iBBwNLBM9lcVS+4NcSzOFaNqmt7djlox8pN1lWrRPMRRQ8NeDlozIGx3Omsw== }
     cpu: [s390x]
     os: [linux]
+    libc: [glibc]
 
   '@rollup/rollup-linux-x64-gnu@4.32.0':
     resolution:
       { integrity: sha512-VDzNHtLLI5s7xd/VubyS10mq6TxvZBp+4NRWoW+Hi3tgV05RtVm4qK99+dClwTN1McA6PHwob6DEJ6PlXbY83A== }
     cpu: [x64]
     os: [linux]
+    libc: [glibc]
 
   '@rollup/rollup-linux-x64-musl@4.32.0':
     resolution:
       { integrity: sha512-qcb9qYDlkxz9DxJo7SDhWxTWV1gFuwznjbTiov289pASxlfGbaOD54mgbs9+z94VwrXtKTu+2RqwlSTbiOqxGg== }
     cpu: [x64]
     os: [linux]
+    libc: [musl]
 
   '@rollup/rollup-win32-arm64-msvc@4.32.0':
     resolution:
@@ -2497,9 +2522,9 @@ packages:
       { integrity: sha512-KbU7qVfEwml8G5KFxM+xEfentAAVj/SOQSjW0+HqzjPE0cXpt0IpSamfX4jGYCImznDHgQcfXBPajS7HjLZduw== }
     deprecated: This is a stub types definition. testing-library__react provides its own type definitions, so you do not need this installed.
 
-  '@types/three@0.175.0':
+  '@types/three@0.187.0':
     resolution:
-      { integrity: sha512-ldMSBgtZOZ3g9kJ3kOZSEtZIEITmJOzu8eKVpkhf036GuNkM4mt0NXecrjCn5tMm1OblOF7dZehlaDypBfNokw== }
+      { integrity: sha512-v+vKNarUtk4n2QRZ4+CN5ygMM0ARUjXjIQl0R/unMUfmStFeVqGbgqarbrpoGTXRZoulSH16ePrVJVxPJEbMUA== }
 
   '@types/unist@2.0.11':
     resolution:
@@ -2622,6 +2647,7 @@ packages:
   '@ungap/structured-clone@1.3.0':
     resolution:
       { integrity: sha512-WmoN8qaIAo7WTYWbAZuG8PYEhn5fkz7dZrqTBZ7dtt//lL2Gwms1IcnQ5yHqjDfX8Ft5j4YzDM23f87zBfDe9g== }
+    deprecated: Potential CWE-502 - Update to 1.3.1 or higher
 
   '@use-gesture/core@10.3.1':
     resolution:
@@ -2756,10 +2782,6 @@ packages:
   '@vitest/utils@3.2.4':
     resolution:
       { integrity: sha512-fB2V0JFrQSMsCo9HiSq3Ezpdv4iYaXRG1Sx8edX3MwxfyNn83mKiGzOcH+Fkxt4MHxr3y42fQi1oeAInqgX2QA== }
-
-  '@webgpu/types@0.1.63':
-    resolution:
-      { integrity: sha512-s9Kuh0nE/2+nKrvmKNMB2fE5Zlr3DL2t3OFKM55v5jRcfCOxbkOHhQoshoFum5mmXIfEtRXtLCWmkeTJsVjE9w== }
 
   '@zappar/msdf-generator@1.2.4':
     resolution:
@@ -4333,9 +4355,9 @@ packages:
     resolution:
       { integrity: sha512-IQrh3lEPM93wVCEczc9SaAOvkmcoQn/G8Bo1e8ZPlY3X3bnAxWaBdvTdvM1hP62iZp0BXWDy4vTAy4fF0+Dlpg== }
 
-  fflate@0.8.2:
+  fflate@0.8.3:
     resolution:
-      { integrity: sha512-cPJU47OaAoCbg0pBvzsgpTPhmhqI5eJjh/JIu8tPj5q+T7iLvW/JAYUqmE7KOB4R1ZyEhzBaIQpQpardBF5z8A== }
+      { integrity: sha512-tbZNuJrLwGUp3zshBtdy4W+ORxZuIh8a5ilyIEQDC5rY1f3U20JMry0Ll3WBzU58EZKsEuJFXhb5gwv8CsPvgA== }
 
   file-entry-cache@6.0.1:
     resolution:
@@ -5662,9 +5684,9 @@ packages:
     peerDependencies:
       three: '>=0.137'
 
-  meshoptimizer@0.18.1:
+  meshoptimizer@1.1.1:
     resolution:
-      { integrity: sha512-ZhoIoL7TNV4s5B6+rx5mC//fw8/POGyNxS/DZyCJeiZ12ScLfVwRE/GfsxwiTkMYYD5DmK2/JXnEVXqL4rF+Sw== }
+      { integrity: sha512-oRFNWJRDA/WTrVj7NWvqa5HqE1t9MYDj2VaWirQCzCCrAd2GHrqR/sQezCxiWATPNlKTcRaPRHPJwIRoPBAp5g== }
 
   micro@9.3.5-canary.3:
     resolution:
@@ -6337,6 +6359,7 @@ packages:
     resolution:
       { integrity: sha512-GEazpTWwTZaEQ9RhL7Nyz0WwqilbqgLahDM3D0hxWwmVDI52nXEybHqiN6/elwpkJBhcuj+WbBu+QfT0uhPGfQ== }
     engines: { node: '>= 8' }
+    deprecated: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
 
   picocolors@1.0.0:
     resolution:
@@ -7024,6 +7047,7 @@ packages:
   sliced@1.0.1:
     resolution:
       { integrity: sha512-VZBmZP8WU3sMOZm1bdgTadsQbcscK0UM8oKxKVBs4XAhUo2Xxzm/OFMGBkPusxw9xL3Uy8LrzEqGqJhclsr0yA== }
+    deprecated: Unsupported
 
   source-map-js@1.2.1:
     resolution:
@@ -7101,6 +7125,7 @@ packages:
   stream-to-promise@2.2.0:
     resolution:
       { integrity: sha512-HAGUASw8NT0k8JvIVutB2Y/9iBk7gpgEyAudXwNJmZERdMITGdajOa4VJfD/kNiA3TppQpTP4J+CtcHwdzKBAw== }
+    deprecated: Deprecated. Use node:stream/promises and node:stream/consumers instead.
 
   string-length@4.0.2:
     resolution:
@@ -7337,13 +7362,9 @@ packages:
     resolution:
       { integrity: sha512-cc96IlVYGydeceu0e5xq70H8/yoVT/tXBxV/W8A/U6uOq7DXc4/s1Mkmnu6SqoYGhSRWWYFOhVwvq6V0VtbplA== }
 
-  three@0.176.0:
+  three@0.187.0:
     resolution:
-      { integrity: sha512-PWRKYWQo23ojf9oZSlRGH8K09q7nRSWx6LY/HF/UUrMdYgN9i1e2OwJYHoQjwc6HF/4lvvYLC5YC1X8UJL2ZpA== }
-
-  three@0.183.2:
-    resolution:
-      { integrity: sha512-di3BsL2FEQ1PA7Hcvn4fyJOlxRRgFYBpMTcyOgkwJIaDOdJMebEFPA+t98EvjuljDx4hNulAGwF6KIjtwI5jgQ== }
+      { integrity: sha512-Qiu7R+Cmh8CstZsY1uJOSWnVlfo7ZtNLV7mF8Jltk3LB3AtDu9cRZlcnRKkAk8Y4z6KKw35z7Y7Urd7jWY8etA== }
 
   time-span@4.0.0:
     resolution:
@@ -7775,7 +7796,7 @@ packages:
   uuid@3.3.2:
     resolution:
       { integrity: sha512-yXJmeNaw3DnnKAOKJE51sL/ZaYfWJRl1pK9dr19YFCu0ObS231AB1/LbqTKRAQ5kw8A90rA6fr4riOUpTZvQZA== }
-    deprecated: Please upgrade  to version 7 or higher.  Older versions may use Math.random() in certain circumstances, which is known to be problematic.  See https://v8.dev/blog/math-random for details.
+    deprecated: uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).
     hasBin: true
 
   v8-compile-cache-lib@3.0.1:
@@ -8534,6 +8555,8 @@ snapshots:
       postcss: 8.5.1
 
   '@csstools/css-tokenizer@3.0.4': {}
+
+  '@dimforge/rapier3d-compat@0.12.0': {}
 
   '@dimforge/rapier3d-compat@0.14.0': {}
 
@@ -9408,10 +9431,10 @@ snapshots:
 
   '@mediapipe/tasks-vision@0.10.17': {}
 
-  '@monogrid/gainmap-js@3.1.0(three@0.183.2)':
+  '@monogrid/gainmap-js@3.1.0(three@0.187.0)':
     dependencies:
       promise-worker-transferable: 1.0.4
-      three: 0.183.2
+      three: 0.187.0
 
   '@napi-rs/nice-android-arm-eabi@1.0.1':
     optional: true
@@ -9583,26 +9606,26 @@ snapshots:
 
   '@pmndrs/pointer-events@6.6.29': {}
 
-  '@pmndrs/uikit@0.8.21(three@0.183.2)(ts-node@10.9.2(@types/node@20.17.16)(typescript@5.7.3))':
+  '@pmndrs/uikit@0.8.21(three@0.187.0)(ts-node@10.9.2(@types/node@20.17.16)(typescript@5.7.3))':
     dependencies:
       '@pmndrs/msdfonts': 0.8.21
       '@preact/signals-core': 1.8.0
       inline-style-parser: 0.2.4
       node-html-parser: 6.1.13
-      three: 0.183.2
+      three: 0.187.0
       tw-to-css: 0.0.12(ts-node@10.9.2(@types/node@20.17.16)(typescript@5.7.3))
       yoga-layout: 3.2.1
     transitivePeerDependencies:
       - ts-node
 
-  '@pmndrs/xr@6.6.29(@types/react@19.0.8)(react@19.0.0)(three@0.183.2)':
+  '@pmndrs/xr@6.6.29(@types/react@19.0.8)(react@19.0.0)(three@0.187.0)':
     dependencies:
       '@iwer/devui': 1.1.2(@types/react@19.0.8)(iwer@2.1.1)
       '@iwer/sem': 0.2.5(iwer@2.1.1)
       '@pmndrs/pointer-events': 6.6.29
       iwer: 2.1.1
-      meshline: 3.3.1(three@0.183.2)
-      three: 0.183.2
+      meshline: 3.3.1(three@0.187.0)
+      three: 0.187.0
       zustand: 4.5.6(@types/react@19.0.8)(react@19.0.0)
     transitivePeerDependencies:
       - '@types/react'
@@ -9632,40 +9655,40 @@ snapshots:
       '@react-spring/types': 9.7.5
       react: 18.3.1
 
-  '@react-spring/three@9.7.5(@react-three/fiber@8.17.12(@types/react@18.3.18)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(three@0.183.2))(react@18.3.1)(three@0.183.2)':
+  '@react-spring/three@9.7.5(@react-three/fiber@8.17.12(@types/react@18.3.18)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(three@0.187.0))(react@18.3.1)(three@0.187.0)':
     dependencies:
       '@react-spring/animated': 9.7.5(react@18.3.1)
       '@react-spring/core': 9.7.5(react@18.3.1)
       '@react-spring/shared': 9.7.5(react@18.3.1)
       '@react-spring/types': 9.7.5
-      '@react-three/fiber': 8.17.12(@types/react@18.3.18)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(three@0.183.2)
+      '@react-three/fiber': 8.17.12(@types/react@18.3.18)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(three@0.187.0)
       react: 18.3.1
-      three: 0.183.2
+      three: 0.187.0
 
   '@react-spring/types@9.7.5': {}
 
-  '@react-three/drei@10.4.2(@react-three/fiber@9.0.0-rc.10(@types/react@19.0.8)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)(three@0.183.2)(use-sync-external-store@1.4.0(react@19.0.0)))(@types/react@19.0.8)(@types/three@0.175.0)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)(three@0.183.2)':
+  '@react-three/drei@10.4.2(@react-three/fiber@9.0.0-rc.10(@types/react@19.0.8)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)(three@0.187.0)(use-sync-external-store@1.4.0(react@19.0.0)))(@types/react@19.0.8)(@types/three@0.187.0)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)(three@0.187.0)':
     dependencies:
       '@babel/runtime': 7.26.7
       '@mediapipe/tasks-vision': 0.10.17
-      '@monogrid/gainmap-js': 3.1.0(three@0.183.2)
-      '@react-three/fiber': 9.0.0-rc.10(@types/react@19.0.8)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)(three@0.183.2)(use-sync-external-store@1.4.0(react@19.0.0))
+      '@monogrid/gainmap-js': 3.1.0(three@0.187.0)
+      '@react-three/fiber': 9.0.0-rc.10(@types/react@19.0.8)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)(three@0.187.0)(use-sync-external-store@1.4.0(react@19.0.0))
       '@use-gesture/react': 10.3.1(react@19.0.0)
-      camera-controls: 2.9.0(three@0.183.2)
+      camera-controls: 2.9.0(three@0.187.0)
       cross-env: 7.0.3
       detect-gpu: 5.0.66
       glsl-noise: 0.0.0
       hls.js: 1.5.20
-      maath: 0.10.8(@types/three@0.175.0)(three@0.183.2)
-      meshline: 3.3.1(three@0.183.2)
+      maath: 0.10.8(@types/three@0.187.0)(three@0.187.0)
+      meshline: 3.3.1(three@0.187.0)
       react: 19.0.0
-      stats-gl: 2.4.2(@types/three@0.175.0)(three@0.183.2)
+      stats-gl: 2.4.2(@types/three@0.187.0)(three@0.187.0)
       stats.js: 0.17.0
       suspend-react: 0.1.3(react@19.0.0)
-      three: 0.183.2
-      three-mesh-bvh: 0.8.3(three@0.183.2)
-      three-stdlib: 2.36.1(three@0.183.2)
-      troika-three-text: 0.52.4(three@0.183.2)
+      three: 0.187.0
+      three-mesh-bvh: 0.8.3(three@0.187.0)
+      three-stdlib: 2.36.1(three@0.187.0)
+      troika-three-text: 0.52.4(three@0.187.0)
       tunnel-rat: 0.1.2(@types/react@19.0.8)(react@19.0.0)
       use-sync-external-store: 1.4.0(react@19.0.0)
       utility-types: 3.11.0
@@ -9677,30 +9700,30 @@ snapshots:
       - '@types/three'
       - immer
 
-  '@react-three/drei@9.121.4(@react-three/fiber@8.17.12(@types/react@18.3.18)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(three@0.183.2))(@types/react@18.3.18)(@types/three@0.175.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(three@0.183.2)(use-sync-external-store@1.4.0(react@18.3.1))':
+  '@react-three/drei@9.121.4(@react-three/fiber@8.17.12(@types/react@18.3.18)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(three@0.187.0))(@types/react@18.3.18)(@types/three@0.187.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(three@0.187.0)(use-sync-external-store@1.4.0(react@18.3.1))':
     dependencies:
       '@babel/runtime': 7.26.7
       '@mediapipe/tasks-vision': 0.10.17
-      '@monogrid/gainmap-js': 3.1.0(three@0.183.2)
-      '@react-spring/three': 9.7.5(@react-three/fiber@8.17.12(@types/react@18.3.18)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(three@0.183.2))(react@18.3.1)(three@0.183.2)
-      '@react-three/fiber': 8.17.12(@types/react@18.3.18)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(three@0.183.2)
+      '@monogrid/gainmap-js': 3.1.0(three@0.187.0)
+      '@react-spring/three': 9.7.5(@react-three/fiber@8.17.12(@types/react@18.3.18)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(three@0.187.0))(react@18.3.1)(three@0.187.0)
+      '@react-three/fiber': 8.17.12(@types/react@18.3.18)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(three@0.187.0)
       '@use-gesture/react': 10.3.1(react@18.3.1)
-      camera-controls: 2.9.0(three@0.183.2)
+      camera-controls: 2.9.0(three@0.187.0)
       cross-env: 7.0.3
       detect-gpu: 5.0.66
       glsl-noise: 0.0.0
       hls.js: 1.5.20
-      maath: 0.10.8(@types/three@0.175.0)(three@0.183.2)
-      meshline: 3.3.1(three@0.183.2)
+      maath: 0.10.8(@types/three@0.187.0)(three@0.187.0)
+      meshline: 3.3.1(three@0.187.0)
       react: 18.3.1
       react-composer: 5.0.3(react@18.3.1)
-      stats-gl: 2.4.2(@types/three@0.175.0)(three@0.183.2)
+      stats-gl: 2.4.2(@types/three@0.187.0)(three@0.187.0)
       stats.js: 0.17.0
       suspend-react: 0.1.3(react@18.3.1)
-      three: 0.183.2
-      three-mesh-bvh: 0.7.8(three@0.183.2)
-      three-stdlib: 2.36.1(three@0.183.2)
-      troika-three-text: 0.52.3(three@0.183.2)
+      three: 0.187.0
+      three-mesh-bvh: 0.7.8(three@0.187.0)
+      three-stdlib: 2.36.1(three@0.187.0)
+      troika-three-text: 0.52.3(three@0.187.0)
       tunnel-rat: 0.1.2(@types/react@18.3.18)(react@18.3.1)
       utility-types: 3.11.0
       zustand: 5.0.5(@types/react@18.3.18)(react@18.3.1)(use-sync-external-store@1.4.0(react@18.3.1))
@@ -9719,7 +9742,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@react-three/fiber@8.17.12(@types/react@18.3.18)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(three@0.183.2)':
+  '@react-three/fiber@8.17.12(@types/react@18.3.18)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(three@0.187.0)':
     dependencies:
       '@babel/runtime': 7.26.7
       '@types/debounce': 1.2.4
@@ -9733,14 +9756,14 @@ snapshots:
       react-reconciler: 0.27.0(react@18.3.1)
       scheduler: 0.21.0
       suspend-react: 0.1.3(react@18.3.1)
-      three: 0.183.2
+      three: 0.187.0
       zustand: 3.7.2(react@18.3.1)
     optionalDependencies:
       react-dom: 18.3.1(react@18.3.1)
     transitivePeerDependencies:
       - '@types/react'
 
-  '@react-three/fiber@9.0.0-rc.10(@types/react@19.0.8)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)(three@0.183.2)(use-sync-external-store@1.4.0(react@19.0.0))':
+  '@react-three/fiber@9.0.0-rc.10(@types/react@19.0.8)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)(three@0.187.0)(use-sync-external-store@1.4.0(react@19.0.0))':
     dependencies:
       '@babel/runtime': 7.26.7
       '@types/react-reconciler': 0.28.9(@types/react@19.0.8)
@@ -9753,7 +9776,7 @@ snapshots:
       react-use-measure: 2.1.7(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
       scheduler: 0.25.0
       suspend-react: 0.1.3(react@19.0.0)
-      three: 0.183.2
+      three: 0.187.0
       zustand: 5.0.3(@types/react@19.0.8)(react@19.0.0)(use-sync-external-store@1.4.0(react@19.0.0))
     optionalDependencies:
       react-dom: 19.0.0(react@19.0.0)
@@ -9762,7 +9785,7 @@ snapshots:
       - immer
       - use-sync-external-store
 
-  '@react-three/fiber@9.0.0-rc.10(@types/react@19.1.8)(react-dom@19.1.0(react@19.1.0))(react@19.1.0)(three@0.183.2)(use-sync-external-store@1.4.0(react@19.1.0))':
+  '@react-three/fiber@9.0.0-rc.10(@types/react@19.1.8)(react-dom@19.1.0(react@19.1.0))(react@19.1.0)(three@0.187.0)(use-sync-external-store@1.4.0(react@19.1.0))':
     dependencies:
       '@babel/runtime': 7.26.7
       '@types/react-reconciler': 0.28.9(@types/react@19.1.8)
@@ -9775,7 +9798,7 @@ snapshots:
       react-use-measure: 2.1.7(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
       scheduler: 0.25.0
       suspend-react: 0.1.3(react@19.1.0)
-      three: 0.183.2
+      three: 0.187.0
       zustand: 5.0.3(@types/react@19.1.8)(react@19.1.0)(use-sync-external-store@1.4.0(react@19.1.0))
     optionalDependencies:
       react-dom: 19.1.0(react@19.1.0)
@@ -9784,25 +9807,25 @@ snapshots:
       - immer
       - use-sync-external-store
 
-  '@react-three/rapier@1.5.0(@react-three/fiber@8.17.12(@types/react@18.3.18)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(three@0.183.2))(react@18.3.1)(three@0.183.2)':
+  '@react-three/rapier@1.5.0(@react-three/fiber@8.17.12(@types/react@18.3.18)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(three@0.187.0))(react@18.3.1)(three@0.187.0)':
     dependencies:
       '@dimforge/rapier3d-compat': 0.14.0
-      '@react-three/fiber': 8.17.12(@types/react@18.3.18)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(three@0.183.2)
+      '@react-three/fiber': 8.17.12(@types/react@18.3.18)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(three@0.187.0)
       react: 18.3.1
       suspend-react: 0.1.3(react@18.3.1)
-      three: 0.183.2
-      three-stdlib: 2.36.1(three@0.183.2)
+      three: 0.187.0
+      three-stdlib: 2.36.1(three@0.187.0)
 
-  '@react-three/test-renderer@9.1.0(@react-three/fiber@9.0.0-rc.10(@types/react@19.1.8)(react-dom@19.1.0(react@19.1.0))(react@19.1.0)(three@0.183.2)(use-sync-external-store@1.4.0(react@19.1.0)))(react@19.1.0)(three@0.183.2)':
+  '@react-three/test-renderer@9.1.0(@react-three/fiber@9.0.0-rc.10(@types/react@19.1.8)(react-dom@19.1.0(react@19.1.0))(react@19.1.0)(three@0.187.0)(use-sync-external-store@1.4.0(react@19.1.0)))(react@19.1.0)(three@0.187.0)':
     dependencies:
-      '@react-three/fiber': 9.0.0-rc.10(@types/react@19.1.8)(react-dom@19.1.0(react@19.1.0))(react@19.1.0)(three@0.183.2)(use-sync-external-store@1.4.0(react@19.1.0))
+      '@react-three/fiber': 9.0.0-rc.10(@types/react@19.1.8)(react-dom@19.1.0(react@19.1.0))(react@19.1.0)(three@0.187.0)(use-sync-external-store@1.4.0(react@19.1.0))
       react: 19.1.0
-      three: 0.183.2
+      three: 0.187.0
 
-  '@react-three/uikit-default@0.8.21(@react-three/fiber@8.17.12(@types/react@18.3.18)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(three@0.183.2))(@types/react@18.3.18)(react@18.3.1)(three@0.183.2)(ts-node@10.9.2(@types/node@20.17.16)(typescript@5.7.3))':
+  '@react-three/uikit-default@0.8.21(@react-three/fiber@8.17.12(@types/react@18.3.18)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(three@0.187.0))(@types/react@18.3.18)(react@18.3.1)(three@0.187.0)(ts-node@10.9.2(@types/node@20.17.16)(typescript@5.7.3))':
     dependencies:
-      '@react-three/uikit': 0.8.21(@react-three/fiber@8.17.12(@types/react@18.3.18)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(three@0.183.2))(@types/react@18.3.18)(react@18.3.1)(three@0.183.2)(ts-node@10.9.2(@types/node@20.17.16)(typescript@5.7.3))
-      '@react-three/uikit-lucide': 0.8.21(@react-three/fiber@8.17.12(@types/react@18.3.18)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(three@0.183.2))(@types/react@18.3.18)(react@18.3.1)(three@0.183.2)(ts-node@10.9.2(@types/node@20.17.16)(typescript@5.7.3))
+      '@react-three/uikit': 0.8.21(@react-three/fiber@8.17.12(@types/react@18.3.18)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(three@0.187.0))(@types/react@18.3.18)(react@18.3.1)(three@0.187.0)(ts-node@10.9.2(@types/node@20.17.16)(typescript@5.7.3))
+      '@react-three/uikit-lucide': 0.8.21(@react-three/fiber@8.17.12(@types/react@18.3.18)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(three@0.187.0))(@types/react@18.3.18)(react@18.3.1)(three@0.187.0)(ts-node@10.9.2(@types/node@20.17.16)(typescript@5.7.3))
       tunnel-rat: 0.1.2(@types/react@18.3.18)(react@18.3.1)
     transitivePeerDependencies:
       - '@react-three/fiber'
@@ -9812,9 +9835,9 @@ snapshots:
       - three
       - ts-node
 
-  '@react-three/uikit-lucide@0.8.21(@react-three/fiber@8.17.12(@types/react@18.3.18)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(three@0.183.2))(@types/react@18.3.18)(react@18.3.1)(three@0.183.2)(ts-node@10.9.2(@types/node@20.17.16)(typescript@5.7.3))':
+  '@react-three/uikit-lucide@0.8.21(@react-three/fiber@8.17.12(@types/react@18.3.18)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(three@0.187.0))(@types/react@18.3.18)(react@18.3.1)(three@0.187.0)(ts-node@10.9.2(@types/node@20.17.16)(typescript@5.7.3))':
     dependencies:
-      '@react-three/uikit': 0.8.21(@react-three/fiber@8.17.12(@types/react@18.3.18)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(three@0.183.2))(@types/react@18.3.18)(react@18.3.1)(three@0.183.2)(ts-node@10.9.2(@types/node@20.17.16)(typescript@5.7.3))
+      '@react-three/uikit': 0.8.21(@react-three/fiber@8.17.12(@types/react@18.3.18)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(three@0.187.0))(@types/react@18.3.18)(react@18.3.1)(three@0.187.0)(ts-node@10.9.2(@types/node@20.17.16)(typescript@5.7.3))
     transitivePeerDependencies:
       - '@react-three/fiber'
       - '@types/react'
@@ -9823,11 +9846,11 @@ snapshots:
       - three
       - ts-node
 
-  '@react-three/uikit@0.8.21(@react-three/fiber@8.17.12(@types/react@18.3.18)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(three@0.183.2))(@types/react@18.3.18)(react@18.3.1)(three@0.183.2)(ts-node@10.9.2(@types/node@20.17.16)(typescript@5.7.3))':
+  '@react-three/uikit@0.8.21(@react-three/fiber@8.17.12(@types/react@18.3.18)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(three@0.187.0))(@types/react@18.3.18)(react@18.3.1)(three@0.187.0)(ts-node@10.9.2(@types/node@20.17.16)(typescript@5.7.3))':
     dependencies:
-      '@pmndrs/uikit': 0.8.21(three@0.183.2)(ts-node@10.9.2(@types/node@20.17.16)(typescript@5.7.3))
+      '@pmndrs/uikit': 0.8.21(three@0.187.0)(ts-node@10.9.2(@types/node@20.17.16)(typescript@5.7.3))
       '@preact/signals-core': 1.8.0
-      '@react-three/fiber': 8.17.12(@types/react@18.3.18)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(three@0.183.2)
+      '@react-three/fiber': 8.17.12(@types/react@18.3.18)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(three@0.187.0)
       chalk: 5.4.1
       commander: 12.1.0
       ora: 8.1.1
@@ -9843,15 +9866,15 @@ snapshots:
       - three
       - ts-node
 
-  '@react-three/xr@6.6.29(@react-three/fiber@9.0.0-rc.10(@types/react@19.0.8)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)(three@0.183.2)(use-sync-external-store@1.4.0(react@19.0.0)))(@types/react@19.0.8)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)(three@0.183.2)':
+  '@react-three/xr@6.6.29(@react-three/fiber@9.0.0-rc.10(@types/react@19.0.8)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)(three@0.187.0)(use-sync-external-store@1.4.0(react@19.0.0)))(@types/react@19.0.8)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)(three@0.187.0)':
     dependencies:
       '@pmndrs/pointer-events': 6.6.29
-      '@pmndrs/xr': 6.6.29(@types/react@19.0.8)(react@19.0.0)(three@0.183.2)
-      '@react-three/fiber': 9.0.0-rc.10(@types/react@19.0.8)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)(three@0.183.2)(use-sync-external-store@1.4.0(react@19.0.0))
+      '@pmndrs/xr': 6.6.29(@types/react@19.0.8)(react@19.0.0)(three@0.187.0)
+      '@react-three/fiber': 9.0.0-rc.10(@types/react@19.0.8)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)(three@0.187.0)(use-sync-external-store@1.4.0(react@19.0.0))
       react: 19.0.0
       react-dom: 19.0.0(react@19.0.0)
       suspend-react: 0.1.3(react@19.0.0)
-      three: 0.183.2
+      three: 0.187.0
       tunnel-rat: 0.1.2(@types/react@19.0.8)(react@19.0.0)
       zustand: 4.5.6(@types/react@19.0.8)(react@19.0.0)
     transitivePeerDependencies:
@@ -9990,15 +10013,15 @@ snapshots:
       '@sinonjs/commons': 3.0.1
     optional: true
 
-  '@splinetool/loader@1.9.59(three@0.183.2)':
+  '@splinetool/loader@1.9.59(three@0.187.0)':
     dependencies:
       semver-compare: 1.0.0
-      three: 0.183.2
+      three: 0.187.0
 
-  '@splinetool/r3f-spline@1.0.2(@react-three/fiber@8.17.12(@types/react@18.3.18)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(three@0.183.2))(@splinetool/loader@1.9.59(three@0.183.2))':
+  '@splinetool/r3f-spline@1.0.2(@react-three/fiber@8.17.12(@types/react@18.3.18)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(three@0.187.0))(@splinetool/loader@1.9.59(three@0.187.0))':
     dependencies:
-      '@react-three/fiber': 8.17.12(@types/react@18.3.18)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(three@0.183.2)
-      '@splinetool/loader': 1.9.59(three@0.183.2)
+      '@react-three/fiber': 8.17.12(@types/react@18.3.18)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(three@0.187.0)
+      '@splinetool/loader': 1.9.59(three@0.187.0)
 
   '@standard-schema/spec@1.0.0': {}
 
@@ -10224,14 +10247,14 @@ snapshots:
       - react
       - react-dom
 
-  '@types/three@0.175.0':
+  '@types/three@0.187.0':
     dependencies:
+      '@dimforge/rapier3d-compat': 0.12.0
       '@tweenjs/tween.js': 23.1.3
       '@types/stats.js': 0.17.3
       '@types/webxr': 0.5.21
-      '@webgpu/types': 0.1.63
-      fflate: 0.8.2
-      meshoptimizer: 0.18.1
+      fflate: 0.8.3
+      meshoptimizer: 1.1.1
 
   '@types/unist@2.0.11': {}
 
@@ -10601,8 +10624,6 @@ snapshots:
       '@vitest/pretty-format': 3.2.4
       loupe: 3.2.1
       tinyrainbow: 2.0.0
-
-  '@webgpu/types@0.1.63': {}
 
   '@zappar/msdf-generator@1.2.4':
     dependencies:
@@ -11002,9 +11023,9 @@ snapshots:
 
   camelize@1.0.1: {}
 
-  camera-controls@2.9.0(three@0.183.2):
+  camera-controls@2.9.0(three@0.187.0):
     dependencies:
-      three: 0.183.2
+      three: 0.187.0
 
   caniuse-lite@1.0.30001695: {}
 
@@ -12015,7 +12036,7 @@ snapshots:
 
   fflate@0.6.10: {}
 
-  fflate@0.8.2: {}
+  fflate@0.8.3: {}
 
   file-entry-cache@6.0.1:
     dependencies:
@@ -13301,10 +13322,10 @@ snapshots:
 
   lz-string@1.5.0: {}
 
-  maath@0.10.8(@types/three@0.175.0)(three@0.183.2):
+  maath@0.10.8(@types/three@0.187.0)(three@0.187.0):
     dependencies:
-      '@types/three': 0.175.0
-      three: 0.183.2
+      '@types/three': 0.187.0
+      three: 0.187.0
 
   magic-string@0.30.19:
     dependencies:
@@ -13446,11 +13467,11 @@ snapshots:
 
   merge2@1.4.1: {}
 
-  meshline@3.3.1(three@0.183.2):
+  meshline@3.3.1(three@0.187.0):
     dependencies:
-      three: 0.183.2
+      three: 0.187.0
 
-  meshoptimizer@0.18.1: {}
+  meshoptimizer@1.1.1: {}
 
   micro@9.3.5-canary.3:
     dependencies:
@@ -14768,10 +14789,10 @@ snapshots:
 
   stat-mode@0.3.0: {}
 
-  stats-gl@2.4.2(@types/three@0.175.0)(three@0.183.2):
+  stats-gl@2.4.2(@types/three@0.187.0)(three@0.187.0):
     dependencies:
-      '@types/three': 0.175.0
-      three: 0.183.2
+      '@types/three': 0.187.0
+      three: 0.187.0
 
   stats.js@0.17.0: {}
 
@@ -15054,15 +15075,15 @@ snapshots:
     dependencies:
       any-promise: 1.3.0
 
-  three-mesh-bvh@0.7.8(three@0.183.2):
+  three-mesh-bvh@0.7.8(three@0.187.0):
     dependencies:
-      three: 0.183.2
+      three: 0.187.0
 
-  three-mesh-bvh@0.8.3(three@0.183.2):
+  three-mesh-bvh@0.8.3(three@0.187.0):
     dependencies:
-      three: 0.183.2
+      three: 0.187.0
 
-  three-stdlib@2.36.1(three@0.183.2):
+  three-stdlib@2.36.1(three@0.187.0):
     dependencies:
       '@types/draco3d': 1.4.10
       '@types/offscreencanvas': 2019.7.3
@@ -15070,13 +15091,11 @@ snapshots:
       draco3d: 1.5.7
       fflate: 0.6.10
       potpack: 1.0.2
-      three: 0.183.2
+      three: 0.187.0
 
   three@0.165.0: {}
 
-  three@0.176.0: {}
-
-  three@0.183.2: {}
+  three@0.187.0: {}
 
   time-span@4.0.0:
     dependencies:
@@ -15139,29 +15158,29 @@ snapshots:
 
   trim-lines@3.0.1: {}
 
-  troika-three-text@0.52.3(three@0.183.2):
+  troika-three-text@0.52.3(three@0.187.0):
     dependencies:
       bidi-js: 1.0.3
-      three: 0.183.2
-      troika-three-utils: 0.52.0(three@0.183.2)
+      three: 0.187.0
+      troika-three-utils: 0.52.0(three@0.187.0)
       troika-worker-utils: 0.52.0
       webgl-sdf-generator: 1.1.1
 
-  troika-three-text@0.52.4(three@0.183.2):
+  troika-three-text@0.52.4(three@0.187.0):
     dependencies:
       bidi-js: 1.0.3
-      three: 0.183.2
-      troika-three-utils: 0.52.4(three@0.183.2)
+      three: 0.187.0
+      troika-three-utils: 0.52.4(three@0.187.0)
       troika-worker-utils: 0.52.0
       webgl-sdf-generator: 1.1.1
 
-  troika-three-utils@0.52.0(three@0.183.2):
+  troika-three-utils@0.52.0(three@0.187.0):
     dependencies:
-      three: 0.183.2
+      three: 0.187.0
 
-  troika-three-utils@0.52.4(three@0.183.2):
+  troika-three-utils@0.52.4(three@0.187.0):
     dependencies:
-      three: 0.183.2
+      three: 0.187.0
 
   troika-worker-utils@0.52.0: {}
 

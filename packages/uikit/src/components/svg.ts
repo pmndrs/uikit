@@ -1,4 +1,5 @@
-import { Material, Mesh, MeshBasicMaterial, REVISION, Shape, ShapeGeometry, Vector3 } from 'three'
+import { Material, Mesh, Shape, ShapeGeometry, Vector3 } from 'three'
+import { MeshBasicNodeMaterial } from 'three/webgpu'
 import { BoundingBox, Content, type ContentOutProperties, contentOutPropertiesSchema } from './content.js'
 import { computed, signal } from '@preact/signals-core'
 import { abortableEffect, loadResourceWithParams } from '../utils.js'
@@ -8,6 +9,7 @@ import { RenderContext } from '../context.js'
 import { string } from 'zod'
 import type { z } from 'zod'
 import { createInPropertiesSchema, defineSchema } from '../properties/schema.js'
+import { setObjectClippingMaterial } from '../clipping.js'
 
 export const svgOutPropertiesSchema = /* @__PURE__ */ defineSchema(() =>
   contentOutPropertiesSchema.extend({
@@ -82,7 +84,6 @@ export class Svg<OutProperties extends SvgOutProperties = SvgOutProperties> exte
 
 const svgCache = new Map<string, Promise<SVGResult>>()
 const loader = new SVGLoader()
-const isRevision185OrNewer = Number.parseInt(REVISION, 10) >= 185
 
 async function loadSvg({
   src,
@@ -106,8 +107,11 @@ async function loadSvg({
   }
   const meshes: Array<Mesh> = []
   for (const path of result.paths) {
-    const shapes = isRevision185OrNewer ? (path.toShapes as () => Array<Shape>)() : SVGLoader.createShapes(path)
-    const material = new MeshBasicMaterial({ color: path.color, toneMapped: false })
+    // SVGLoader.createShapes(path) is deprecated since three r185 and returns path.toShapes()
+    const shapes = (path.toShapes as () => Array<Shape>)()
+    const material = new MeshBasicNodeMaterial({ color: path.color, toneMapped: false })
+    // only rendered by these meshes, so clipping can read the planes from the mesh (one shader build for all svgs)
+    setObjectClippingMaterial(material)
 
     for (const shape of shapes) {
       const mesh = new Mesh(new ShapeGeometry(shape), material)

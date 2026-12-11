@@ -3,6 +3,7 @@ import type { z } from 'zod'
 import { baseOutPropertiesSchema, createInPropertiesSchema, defineSchema } from '../properties/schema.js'
 import { computed, Signal, signal } from '@preact/signals-core'
 import { Box3, Color, Matrix4, Mesh, MeshBasicMaterial, Object3D, Plane, Quaternion, Vector3 } from 'three'
+import type { Node } from 'three/webgpu'
 import { ElementType, OrderInfo, setupOrderInfo, setupRenderOrder } from '../order.js'
 import { setupInstancedPanel } from '../panel/instance/setup.js'
 import { getDefaultPanelMaterialConfig } from '../panel/material/config.js'
@@ -11,7 +12,14 @@ import { Component } from './component.js'
 import { computedPanelGroupDependencies } from '../panel/instance/properties.js'
 import { BaseOutProperties, InProperties, Properties, WithSignal } from '../properties/index.js'
 import { abortableEffect, alignmentZMap, computeWorldToGlobalMatrix, setupMatrixWorldUpdate } from '../utils.js'
-import { createGlobalClippingPlanes } from '../clipping.js'
+import {
+  applyClippingMask,
+  ClippingPlanesValue,
+  createClippingMaskNode,
+  createGlobalClippingPlanes,
+  getObjectClippingMaskNode,
+  isObjectClippingMaterial,
+} from '../clipping.js'
 import { makeClippedCast } from '../panel/interaction/clipped-cast.js'
 import { InstancedGlyphMesh, toAbsoluteNumber } from '../text/index.js'
 import { InstancedPanelMesh } from '../panel/instance/mesh.js'
@@ -58,6 +66,14 @@ export class Content<
 > extends Component<OutProperties> {
   readonly boundingBox: Signal<BoundingBox | undefined>
   readonly clippingPlanes: Array<Plane>
+  /**
+   * planes for uikit's own descendant materials (`object.uikitClippingPlanes`)
+   */
+  readonly clippingPlanesValue: ClippingPlanesValue
+  /**
+   * clipping mask for application materials of the descendants (created on demand)
+   */
+  clippingMaskNode?: Node<'bool'>
 
   private readonly childrenMatrix = new Matrix4()
 
@@ -178,6 +194,7 @@ export class Content<
     )
 
     this.clippingPlanes = createGlobalClippingPlanes(this)
+    this.clippingPlanesValue = new ClippingPlanesValue(this.clippingPlanes)
 
     abortableEffect(() => {
       this.visible = this.isVisible.value
@@ -250,9 +267,21 @@ export class Content<
         return
       }
       setupRenderOrder(descendant, this.root, this.orderInfo)
-      descendant.material.clippingPlanes = this.clippingPlanes
-      descendant.material.needsUpdate = true
-      descendant.material.transparent = true
+      for (const material of Array.isArray(descendant.material) ? descendant.material : [descendant.material]) {
+        if (descendant === this) {
+          // the content's own (invisible) material is never rendered
+        } else if (isObjectClippingMaterial(material)) {
+          ;(descendant as Mesh & { uikitClippingPlanes?: ClippingPlanesValue }).uikitClippingPlanes =
+            this.clippingPlanesValue
+          applyClippingMask(material, getObjectClippingMaskNode())
+        } else {
+          // application materials might also be rendered outside of uikit: mask with its own uniform
+          this.clippingMaskNode ??= createClippingMaskNode(this.clippingPlanes)
+          applyClippingMask(material, this.clippingMaskNode)
+        }
+        material.needsUpdate = true
+        material.transparent = true
+      }
       descendant.raycast = makeClippedCast(
         this,
         descendant.raycast.bind(descendant),

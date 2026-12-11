@@ -371,14 +371,49 @@ export class Component<OutProperties extends BaseOutProperties = BaseOutProperti
       root.updateMatrix()
     }
 
-    computeWorldToGlobalMatrix(this.root.peek(), worldToGlobalMatrixHelper)
-    this.matrixWorld.multiplyMatrices(worldToGlobalMatrixHelper, this.globalPanelMatrix.peek() ?? IdentityMatrix)
+    const rootContext = this.root.peek()
+    const cache = rootContext.worldToGlobal
+    if (cache?.updating === true && this !== root) {
+      // part of the root's matrix world update: the world-to-global matrix is already computed, and nothing needs to
+      // be done when neither it nor the panel matrix changed since the last update
+      const globalPanelMatrix = this.globalPanelMatrix.peek()
+      if (this.matrixWorldInputs.version === cache.version && this.matrixWorldInputs.panel === globalPanelMatrix) {
+        return
+      }
+      this.matrixWorldInputs.version = cache.version
+      this.matrixWorldInputs.panel = globalPanelMatrix
+      this.matrixWorld.multiplyMatrices(cache.matrix, globalPanelMatrix ?? IdentityMatrix)
+      return
+    }
 
-    if (updateChildren && this.root.peek().component === this) {
-      for (const update of this.root.value.onUpdateMatrixWorldSet) {
-        update()
+    computeWorldToGlobalMatrix(rootContext, worldToGlobalMatrixHelper)
+    this.matrixWorld.multiplyMatrices(worldToGlobalMatrixHelper, this.globalPanelMatrix.peek() ?? IdentityMatrix)
+    // computed outside of the root's update: the next update must not skip this component
+    this.matrixWorldInputs.version = -1
+
+    if (updateChildren && rootContext.component === this) {
+      const worldToGlobal = (rootContext.worldToGlobal ??= { matrix: new Matrix4(), version: 0, updating: false })
+      if (!worldToGlobal.matrix.equals(worldToGlobalMatrixHelper)) {
+        worldToGlobal.matrix.copy(worldToGlobalMatrixHelper)
+        worldToGlobal.version++
+      }
+      worldToGlobal.updating = true
+      try {
+        for (const update of this.root.value.onUpdateMatrixWorldSet) {
+          update()
+        }
+      } finally {
+        worldToGlobal.updating = false
       }
     }
+  }
+
+  /**
+   * inputs of the last matrixWorld computed during the root's matrix world update (see updateWorldMatrix)
+   */
+  private readonly matrixWorldInputs: { version: number; panel: Matrix4 | undefined } = {
+    version: -1,
+    panel: undefined,
   }
 
   /**

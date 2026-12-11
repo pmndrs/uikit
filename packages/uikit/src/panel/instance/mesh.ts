@@ -1,51 +1,80 @@
-import { Box3, InstancedBufferAttribute, Mesh, Object3DEventMap, Sphere } from 'three'
+import { Box3, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, Sphere } from 'three'
 import { createPanelGeometry } from '../geometry.js'
-import { instancedPanelDepthMaterial, instancedPanelDistanceMaterial } from '../material/depth.js'
 import { RootContext } from '../../context.js'
+import { createInstancedGeometry, disposeInstancedMesh, InstanceAttributeView } from '../../instance-attributes.js'
 import { computeWorldToGlobalMatrix } from '../../utils.js'
 
-export class InstancedPanelMesh extends Mesh {
-  public count = 0
-
-  protected readonly isInstancedMesh = true
+/**
+ * The panel material reads the per-instance data through instance attribute views over the group's buffers
+ * (`uikitMatrix0-3`, `uikitData0-3`, `uikitClipping0-3`). The mesh intentionally neither sets `isInstancedMesh` (three's
+ * built-in node instancing would move the instance matrices into a uniform buffer whose length is baked into the
+ * shader, i.e. a new pipeline for every buffer size) nor `count` (see createInstancedGeometry); `instanceCount` drives
+ * the instanced draw.
+ */
+export class InstancedPanelMesh extends Mesh<InstancedBufferGeometry> {
   public readonly instanceColor = null
   public readonly morphTexture = null
   public readonly boundingBox = new Box3()
   public readonly boundingSphere = new Sphere()
 
-  private readonly customUpdateMatrixWorld = () => computeWorldToGlobalMatrix(this.root, this.matrixWorld)
+  public readonly instanceAttributeViews: Array<InstanceAttributeView>
+
+  private readonly customUpdateMatrixWorld = () => {
+    computeWorldToGlobalMatrix(this.root, this.matrixWorld)
+    // the mesh is created by uikit (and replaced when its buffers grow), so it follows the root's layers: a uikit
+    // root restricted to some layers (e.g. a camera that only renders those) renders all of its parts there
+    this.layers.mask = this.root.component.layers.mask
+  }
 
   constructor(
     protected readonly root: Omit<RootContext, 'glyphGroupManager' | 'panelGroupManager'>,
     public readonly instanceMatrix: InstancedBufferAttribute,
-    instanceData: InstancedBufferAttribute,
-    instanceClipping: InstancedBufferAttribute,
+    public readonly instanceData: InstancedBufferAttribute,
+    public readonly instanceClipping: InstancedBufferAttribute,
   ) {
-    const panelGeometry = createPanelGeometry()
+    const panelGeometry = createInstancedGeometry(createPanelGeometry())
     super(panelGeometry)
     this.pointerEvents = 'none'
-    panelGeometry.attributes.aData = instanceData
-    panelGeometry.attributes.aClipping = instanceClipping
-    this.customDepthMaterial = instancedPanelDepthMaterial
-    this.customDistanceMaterial = instancedPanelDistanceMaterial
+    this.instanceAttributeViews = [
+      new InstanceAttributeView(panelGeometry, 'uikitMatrix', instanceMatrix),
+      new InstanceAttributeView(panelGeometry, 'uikitData', instanceData),
+      new InstanceAttributeView(panelGeometry, 'uikitClipping', instanceClipping),
+    ]
     this.frustumCulled = false
     root.onUpdateMatrixWorldSet.add(this.customUpdateMatrixWorld)
   }
 
+  /**
+   * number of rendered instances
+   */
+  get instanceCount(): number {
+    return this.geometry.instanceCount
+  }
+
+  set instanceCount(value: number) {
+    this.geometry.instanceCount = value
+  }
+
+  onBeforeRender(): void {
+    const views = this.instanceAttributeViews
+    for (let i = 0; i < views.length; i++) {
+      views[i]!.sync()
+    }
+  }
+
   dispose() {
     this.root.onUpdateMatrixWorldSet.delete(this.customUpdateMatrixWorld)
-    this.dispatchEvent({ type: 'dispose' as keyof Object3DEventMap })
-    this.geometry.dispose()
+    disposeInstancedMesh(this, this.root)
   }
 
   clone(): this {
     const cloned = new InstancedPanelMesh(
       this.root,
       this.instanceMatrix,
-      this.geometry.attributes.aData as InstancedBufferAttribute,
-      this.geometry.attributes.aClipping as InstancedBufferAttribute,
+      this.instanceData,
+      this.instanceClipping,
     ) as this
-    cloned.count = this.count
+    cloned.instanceCount = this.instanceCount
     cloned.material = this.material
     return cloned
   }

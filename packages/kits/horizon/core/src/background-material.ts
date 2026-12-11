@@ -1,48 +1,66 @@
 import { isDarkMode } from '@pmndrs/uikit'
+import type { PanelColorHook, PanelNodes } from '@pmndrs/uikit'
 import { computed } from '@preact/signals-core'
-import { Color, MeshBasicMaterial } from 'three'
+import { Color, ColorRepresentation } from 'three'
+import { MeshBasicNodeMaterial } from 'three/webgpu'
+import type { Node, NodeBuilder } from 'three/webgpu'
+import { clamp, mix, uv, vec3, vec4 } from 'three/tsl'
 
 export const panelMaterialClass = computed(() => (isDarkMode.value ? DarkBackgroundMaterial : LightBackgroundMaterial))
 
-export class DarkBackgroundMaterial extends MeshBasicMaterial {
-  constructor() {
-    super()
-    this.customProgramCacheKey = () => 'DarkBackgroundMaterial-uvGradient-v1'
-    const topColor = new Color('#414141')
-    const bottomColor = new Color('#272727')
-    this.onBeforeCompile = (paramerters, renderer) => {
-      super.onBeforeCompile(paramerters, renderer)
-      paramerters.vertexShader = paramerters.vertexShader.replace(
-        '#include <common>',
-        `#include <common>\n#define USE_UV`,
-      )
+/**
+ * vertical gradient (bottom to top over the uv) replacing the rgb of the panel, while the panel shape, border and
+ * clipping still define the alpha (the GLSL version replaced gl_FragColor.rgb at opaque_fragment)
+ */
+function uvGradient(top: ColorRepresentation, bottom: ColorRepresentation, uvNode: Node<'vec2'>): Node<'vec3'> {
+  const topColor = new Color(top)
+  const bottomColor = new Color(bottom)
+  const t = clamp(uvNode.y, 0, 1)
+  return mix(vec3(bottomColor.r, bottomColor.g, bottomColor.b), vec3(topColor.r, topColor.g, topColor.b), t)
+}
 
-      paramerters.fragmentShader = paramerters.fragmentShader
-        .replace('#include <common>', `#include <common>\n#define USE_UV`)
-        .replace(
-          '#include <opaque_fragment>',
-          `\n{\n  const vec3 topColor = vec3(${topColor.r}, ${topColor.g}, ${topColor.b});\n  const vec3 bottomColor = vec3(${bottomColor.r}, ${bottomColor.g}, ${bottomColor.b});\n  float t = clamp(vUv.y, 0.0, 1.0);\n  vec3 grad = mix(bottomColor, topColor, t);\n  gl_FragColor = vec4(grad, diffuseColor.a);\n}\n`,
-        )
+class BackgroundMaterial extends MeshBasicNodeMaterial implements PanelColorHook {
+  constructor(
+    private readonly topColor: ColorRepresentation,
+    private readonly bottomColor: ColorRepresentation,
+  ) {
+    super()
+  }
+
+  /**
+   * uikit panel hook: called by the panel nodes with the panel values, returns the final diffuse color
+   */
+  setupPanelColor(_builder: NodeBuilder, panel: PanelNodes): Node {
+    return vec4(uvGradient(this.topColor, this.bottomColor, panel.uv), panel.opacity)
+  }
+
+  /**
+   * when used outside of a uikit panel, the gradient replaces the output rgb directly
+   */
+  setupOutput(builder: NodeBuilder, outputNode: Node): Node {
+    if ((this as { isPanelMaterial?: boolean }).isPanelMaterial !== true) {
+      outputNode = vec4(uvGradient(this.topColor, this.bottomColor, uv()), (outputNode as Node<'vec4'>).a)
     }
+    return super.setupOutput(builder, outputNode)
   }
 }
 
-export class LightBackgroundMaterial extends MeshBasicMaterial {
+export class DarkBackgroundMaterial extends BackgroundMaterial {
+  static get type(): string {
+    return 'DarkBackgroundMaterial'
+  }
+
   constructor() {
-    super()
-    this.customProgramCacheKey = () => 'LightBackgroundMaterial-uvGradient-v1'
+    super('#414141', '#272727')
+  }
+}
 
-    const topColor = new Color('#ffffff')
-    const bottomColor = new Color('#f2f2f2')
-    this.onBeforeCompile = (shader) => {
-      shader.vertexShader = shader.vertexShader.replace('#include <common>', `#include <common>\n#define USE_UV`)
+export class LightBackgroundMaterial extends BackgroundMaterial {
+  static get type(): string {
+    return 'LightBackgroundMaterial'
+  }
 
-      shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', `#include <common>\n#define USE_UV`)
-        .replace(
-          '#include <opaque_fragment>',
-          `\n{\n  const vec3 topColor = vec3(${topColor.r}, ${topColor.g}, ${topColor.b});\n  const vec3 bottomColor = vec3(${bottomColor.r}, ${bottomColor.g}, ${bottomColor.b});\n  float t = clamp(vUv.y, 0.0, 1.0);\n  vec3 grad = mix(bottomColor, topColor, t);\n  gl_FragColor = vec4(grad, diffuseColor.a);\n}\n`,
-        )
-    }
+  constructor() {
+    super('#ffffff', '#f2f2f2')
   }
 }

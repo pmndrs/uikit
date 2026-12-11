@@ -39,7 +39,7 @@
     "prepare": "node scripts/build-msdf-assets.mjs"
   },
   "peerDependencies": {
-    "three": ">=0.162"
+    "three": ">=0.187"
   },
   "dependencies": {
     "@pmndrs/msdfonts": "workspace:^",

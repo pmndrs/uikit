@@ -1,17 +1,27 @@
-import { Box3, InstancedBufferAttribute, Material, Mesh, Object3DEventMap, PlaneGeometry, Sphere } from 'three'
+import { Box3, InstancedBufferAttribute, InstancedBufferGeometry, Material, Mesh, PlaneGeometry, Sphere } from 'three'
 import { RootContext } from '../../context.js'
+import { createInstancedGeometry, disposeInstancedMesh, InstanceAttributeView } from '../../instance-attributes.js'
 import { computeWorldToGlobalMatrix } from '../../utils.js'
 
-export class InstancedGlyphMesh extends Mesh {
-  public count = 0
-
-  protected readonly isInstancedMesh = true
+/**
+ * The glyph material reads the per-instance data through instance attribute views over the group's buffers
+ * (`uikitMatrix0-3`, `uikitClipping0-3`, `instanceUVOffset`, `instanceRGBA`, `instanceRenderSolid`). Like
+ * InstancedPanelMesh it sets neither `isInstancedMesh` nor `count`; `instanceCount` drives the instanced draw.
+ */
+export class InstancedGlyphMesh extends Mesh<InstancedBufferGeometry> {
   public readonly instanceColor = null
   public readonly morphTexture = null
   public readonly boundingBox = new Box3()
   public readonly boundingSphere = new Sphere()
 
-  private readonly customUpdateMatrixWorld = () => computeWorldToGlobalMatrix(this.root, this.matrixWorld)
+  public readonly instanceAttributeViews: Array<InstanceAttributeView>
+
+  private readonly customUpdateMatrixWorld = () => {
+    computeWorldToGlobalMatrix(this.root, this.matrixWorld)
+    // the mesh is created by uikit (and replaced when its buffers grow), so it follows the root's layers: a uikit
+    // root restricted to some layers (e.g. a camera that only renders those) renders all of its parts there
+    this.layers.mask = this.root.component.layers.mask
+  }
 
   constructor(
     protected readonly root: Omit<RootContext, 'glyphGroupManager' | 'panelGroupManager'>,
@@ -22,16 +32,38 @@ export class InstancedGlyphMesh extends Mesh {
     public readonly instanceRenderSolid: InstancedBufferAttribute,
     material: Material,
   ) {
-    const planeGeometry = new PlaneGeometry()
-    planeGeometry.translate(0.5, -0.5, 0)
+    const plane = new PlaneGeometry()
+    plane.translate(0.5, -0.5, 0)
+    const planeGeometry = createInstancedGeometry(plane)
     super(planeGeometry, material)
     this.pointerEvents = 'none'
-    planeGeometry.attributes.instanceUVOffset = instanceUV
-    planeGeometry.attributes.instanceRGBA = instanceRGBA
-    planeGeometry.attributes.instanceClipping = instanceClipping
-    planeGeometry.attributes.instanceRenderSolid = instanceRenderSolid
+    this.instanceAttributeViews = [
+      new InstanceAttributeView(planeGeometry, 'uikitMatrix', instanceMatrix),
+      new InstanceAttributeView(planeGeometry, 'instanceUVOffset', instanceUV),
+      new InstanceAttributeView(planeGeometry, 'instanceRGBA', instanceRGBA),
+      new InstanceAttributeView(planeGeometry, 'uikitClipping', instanceClipping),
+      new InstanceAttributeView(planeGeometry, 'instanceRenderSolid', instanceRenderSolid),
+    ]
     this.frustumCulled = false
     root.onUpdateMatrixWorldSet.add(this.customUpdateMatrixWorld)
+  }
+
+  /**
+   * number of rendered instances
+   */
+  get instanceCount(): number {
+    return this.geometry.instanceCount
+  }
+
+  set instanceCount(value: number) {
+    this.geometry.instanceCount = value
+  }
+
+  onBeforeRender(): void {
+    const views = this.instanceAttributeViews
+    for (let i = 0; i < views.length; i++) {
+      views[i]!.sync()
+    }
   }
 
   clone(): this {
@@ -44,7 +76,7 @@ export class InstancedGlyphMesh extends Mesh {
       this.instanceRenderSolid,
       this.material as Material,
     ) as this
-    cloned.count = this.count
+    cloned.instanceCount = this.instanceCount
     return cloned
   }
 
@@ -54,8 +86,7 @@ export class InstancedGlyphMesh extends Mesh {
 
   dispose() {
     this.root.onUpdateMatrixWorldSet.delete(this.customUpdateMatrixWorld)
-    this.dispatchEvent({ type: 'dispose' as keyof Object3DEventMap })
-    this.geometry.dispose()
+    disposeInstancedMesh(this, this.root)
   }
 
   //functions not needed because intersection (and morphing) is intenionally disabled

@@ -21,6 +21,11 @@ export type RootContext = WithReversePainterSortStableCache & {
   onFrameSet: Set<(delta: number) => void>
   onUpdateMatrixWorldSet: Set<() => void>
   isUpdateRunning: boolean
+  /**
+   * world-to-global matrix of the root, computed once per matrix world update of the root (see
+   * Component.updateWorldMatrix); `version` increases whenever it changes
+   */
+  worldToGlobal?: { matrix: Matrix4; version: number; updating: boolean }
 } & Partial<RenderContext>
 
 export function buildRootContext(

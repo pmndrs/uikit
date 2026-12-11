@@ -1,12 +1,12 @@
 import type { z } from 'zod'
 import { baseOutPropertiesSchema, createInPropertiesSchema, defineSchema } from '../properties/schema.js'
 import { computed } from '@preact/signals-core'
-import { createGlobalClippingPlanes } from '../clipping.js'
+import { applyClippingMask, createClippingMaskNode, createGlobalClippingPlanes } from '../clipping.js'
 import { setupOrderInfo, ElementType, setupRenderOrder } from '../order.js'
 import { BaseOutProperties, InProperties, WithSignal } from '../properties/index.js'
 import { abortableEffect, setupMatrixWorldUpdate } from '../utils.js'
 import { Component } from './component.js'
-import { Material, MeshDepthMaterial, MeshDistanceMaterial } from 'three'
+import { Material } from 'three'
 import { RenderContext } from '../context.js'
 import { parseNumberValue } from '../properties/values.js'
 export const CustomPropertiesSchema = /* @__PURE__ */ defineSchema(() =>
@@ -42,13 +42,8 @@ export class Custom<OutProperties extends CustomOutProperties = CustomOutPropert
     this.frustumCulled = false
     setupRenderOrder(this, this.root, this.orderInfo)
 
-    const clippingPlanes = createGlobalClippingPlanes(this)
-
-    this.customDepthMaterial = new MeshDepthMaterial()
-    this.customDistanceMaterial = new MeshDistanceMaterial()
-    this.material.clippingPlanes = clippingPlanes
-    this.customDepthMaterial.clippingPlanes = clippingPlanes
-    this.customDistanceMaterial.clippingPlanes = clippingPlanes
+    // shader clipping by the parent's clipping rect (shadows only with material.clipShadows, as before)
+    applyClippingMask(this.material, createClippingMaskNode(createGlobalClippingPlanes(this)))
 
     abortableEffect(() => {
       this.material.depthTest = this.properties.value.depthTest
