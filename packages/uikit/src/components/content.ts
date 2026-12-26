@@ -350,7 +350,9 @@ function applyAppearancePropertiesToGroup(
     const material: MeshBasicMaterial = child.material
     child.userData.color ??= material.color.clone()
     material.color.copy(color != null ? colorHelper : child.userData.color)
-    material.opacity = color != null ? colorArrayHelper[3]! : opacity
+    //stored on the material since multiple meshes can share the same material (e.g. svg)
+    material.userData.opacity ??= material.opacity
+    material.opacity = (color != null ? colorArrayHelper[3]! : opacity) * material.userData.opacity
     material.depthTest = depthTest
     material.depthWrite = depthWrite
   })
