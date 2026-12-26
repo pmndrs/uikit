@@ -107,7 +107,8 @@ async function loadSvg({
   const meshes: Array<Mesh> = []
   for (const path of result.paths) {
     const shapes = isRevision185OrNewer ? (path.toShapes as () => Array<Shape>)() : SVGLoader.createShapes(path)
-    const material = new MeshBasicMaterial({ color: path.color, toneMapped: false })
+    const { fillOpacity = 1, opacity = 1 } = path.userData?.style ?? {}
+    const material = new MeshBasicMaterial({ color: path.color, opacity: fillOpacity * opacity, toneMapped: false })
 
     for (const shape of shapes) {
       const mesh = new Mesh(new ShapeGeometry(shape), material)
