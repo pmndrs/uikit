@@ -8,6 +8,29 @@ describe('scroll layout', () => {
     await loadYoga()
   })
 
+  it('scrolls the same distance over equal time at different frame rates', () => {
+    function travel(hz: number) {
+      const panel = new Container({ width: 100, height: 100, overflow: 'scroll' })
+      const content = new Container({ width: 100, height: 1000 })
+      panel.add(content)
+      new Object3D().add(panel)
+      panel.update(0)
+
+      panel.scrollVelocity.set(0, 1)
+      panel.scrollPosition.value = [0, 200]
+      for (let frame = 0; frame < hz / 2; frame++) panel.update(1000 / hz)
+      const distance = panel.scrollPosition.value[1] - 200
+
+      content.dispose()
+      panel.dispose()
+      return distance
+    }
+
+    const reference = travel(60)
+    expect(reference).to.be.greaterThan(0)
+    expect(travel(120)).to.be.closeTo(reference, 1e-6)
+  })
+
   it('uses bottom padding for the vertical scroll extent', () => {
     const scene = new Object3D()
     const root = new Container({
