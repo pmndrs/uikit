@@ -268,21 +268,23 @@ export function setupScroll(container: Container): ScrollFrameUpdater {
       return
     }
 
-    let deltaX = 0
-    let deltaY = 0
     const [x, y] = scrollPosition
     const [maxX, maxY] = container.maxScrollPosition.value
 
     const outsideDistanceX = outsideDistance(x, 0, maxX ?? 0)
     const outsideDistanceY = outsideDistance(y, 0, maxY ?? 0)
 
-    deltaX += outsideDistanceX * -0.3
-    deltaY += outsideDistanceY * -0.3
-
-    deltaX += container.scrollVelocity.x * delta
-    deltaY += container.scrollVelocity.y * delta
-
-    container.scrollVelocity.multiplyScalar(0.9) //damping scroll factor
+    // Use the original 60 Hz damping and rebound as the reference.
+    const frameMs = 1000 / 60
+    const frames = delta / frameMs
+    const damping = 0.9
+    const remaining = damping ** frames
+    const rebound = 1 - 0.7 ** frames
+    // Sum the distance traveled as velocity decays over the equivalent 60 Hz frames.
+    const travelMs = frameMs * ((1 - remaining) / (1 - damping))
+    const deltaX = container.scrollVelocity.x * travelMs - outsideDistanceX * rebound
+    const deltaY = container.scrollVelocity.y * travelMs - outsideDistanceY * rebound
+    container.scrollVelocity.multiplyScalar(remaining)
 
     if (Math.abs(container.scrollVelocity.x) < 0.01 /** 10 px per second */) {
       container.scrollVelocity.x = 0
