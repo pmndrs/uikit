@@ -264,6 +264,30 @@ describe('set & get properties', () => {
       node.unsetMeasureFunc()
     }).to.not.throw()
   })
+
+  it('keeps the width of a cached label stable when a sibling resizes', () => {
+    const panel = yoga.Node.create(defaultYogaConfig)
+    const header = yoga.Node.create(defaultYogaConfig)
+    const label = yoga.Node.create(defaultYogaConfig)
+    const progressBar = yoga.Node.create(defaultYogaConfig)
+    panel.setWidth(100)
+    panel.setFlexDirection(FlexDirection.Column)
+    panel.setAlignItems(Align.FlexEnd)
+    setMeasureFunc(label, () => ({ width: 33.33, height: 20 }))
+    header.insertChild(label, 0)
+    panel.insertChild(header, 0)
+    panel.insertChild(progressBar, 1)
+
+    progressBar.setWidth(10)
+    panel.calculateLayout(undefined, undefined)
+    const initialWidth = label.getComputedWidth()
+    progressBar.setWidth(20)
+    panel.calculateLayout(undefined, undefined)
+    const updatedWidth = label.getComputedWidth()
+    panel.freeRecursive()
+
+    expect(updatedWidth).to.equal(initialWidth)
+  })
 })
 
 /*
