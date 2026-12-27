@@ -95,9 +95,8 @@ function setComponentInFloat(from: number, index: number, value: number): number
 }
 
 function setBorderRadius(data: TypedArray, indexInData: number, indexInFloat: number, value: number, height: number) {
-  data[indexInData] = setComponentInFloat(
-    data[indexInData]!,
-    indexInFloat,
-    height === 0 ? 0 : MathUtils.clamp(Math.ceil(((value ?? 0) / height) * 100), 0, 49),
-  )
+  const percent = height === 0 ? 0 : ((value ?? 0) / height) * 100
+  // Allow for roundoff before taking the ceiling, e.g. (7 / 100) * 100 is 7.000000000000001.
+  const rounded = Math.ceil(percent * (1 - Number.EPSILON))
+  data[indexInData] = setComponentInFloat(data[indexInData]!, indexInFloat, MathUtils.clamp(rounded, 0, 49))
 }
