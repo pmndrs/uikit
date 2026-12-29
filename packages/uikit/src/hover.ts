@@ -5,6 +5,10 @@ import { addHandler } from './utils.js'
 
 export function setupCursorCleanup(hoveredSignal: Signal<Array<number>>, abortSignal: AbortSignal) {
   //cleanup cursor effect
+  if (abortSignal.aborted) {
+    unsetCursorType(hoveredSignal)
+    return
+  }
   abortSignal.addEventListener('abort', () => unsetCursorType(hoveredSignal))
 }
 
@@ -20,6 +24,11 @@ export function addHoverHandlers(
 ): void {
   const cursor = properties.value.cursor
   const onHoverChange = properties.value.onHoverChange
+  if (cursor == null) {
+    unsetCursorType(hoveredSignal)
+  } else if (hoveredSignal.value.length > 0) {
+    setCursorType(hoveredSignal, cursor)
+  }
   if (
     !hasHoverConditionalInStarProperties.value &&
     !hasHoverConditionalInProperties.value &&
@@ -46,8 +55,8 @@ export function addHoverHandlers(
     hoveredSignal.value = hoveredSignal.value.filter((id) => id != pointerId)
     if (hoveredSignal.value.length === 0) {
       onHoverChange?.(false)
+      unsetCursorType(hoveredSignal)
     }
-    unsetCursorType(hoveredSignal)
   })
 }
 
@@ -55,19 +64,31 @@ const cursorRefStack: Array<unknown> = []
 const cursorTypeStack: Array<string> = []
 
 function setCursorType(ref: unknown, type: string): void {
+  const existingIndex = cursorRefStack.indexOf(ref)
+  if (existingIndex !== -1) {
+    cursorRefStack.splice(existingIndex, 1)
+    cursorTypeStack.splice(existingIndex, 1)
+  }
   cursorRefStack.push(ref)
   cursorTypeStack.push(type)
   //console.log('set; curent: ', ...cursorTypeStack)
-  document.body.style.cursor = type
+  if (typeof document !== 'undefined') {
+    document.body.style.cursor = type
+  }
 }
 
 function unsetCursorType(ref: unknown): void {
-  const index = cursorRefStack.indexOf(ref)
+  let index = cursorRefStack.indexOf(ref)
   if (index == -1) {
     return
   }
-  cursorRefStack.splice(index, 1)
-  cursorTypeStack.splice(index, 1)
+  while (index !== -1) {
+    cursorRefStack.splice(index, 1)
+    cursorTypeStack.splice(index, 1)
+    index = cursorRefStack.indexOf(ref)
+  }
   //console.log('unset; curent: ', ...cursorTypeStack)
-  document.body.style.cursor = cursorTypeStack[cursorTypeStack.length - 1] ?? 'default'
+  if (typeof document !== 'undefined') {
+    document.body.style.cursor = cursorTypeStack[cursorTypeStack.length - 1] ?? 'default'
+  }
 }
